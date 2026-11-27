@@ -37,8 +37,6 @@ const SEO = ({ title, description, image }: SEOProps) => {
         // Standard Meta Tags
         setMetaTag('meta[name="description"]', 'name', 'description', desc);
         setMetaTag('meta[name="keywords"]', 'name', 'keywords', keywords);
-        setMetaTag('meta[name="geo.region"]', 'name', 'geo.region', 'IN-KA');
-        setMetaTag('meta[name="geo.placename"]', 'name', 'geo.placename', 'Bengaluru, Karnataka, India');
 
         // OpenGraph Tags
         setMetaTag('meta[property="og:title"]', 'property', 'og:title', fullTitle);
