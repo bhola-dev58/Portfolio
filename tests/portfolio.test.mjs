@@ -1,0 +1,108 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const readSrc = (relPath) => fs.readFileSync(path.join(ROOT, relPath), "utf8");
+
+describe("Portfolio Core Integrity & URL Route Checks", () => {
+  it("resolves all imported binary assets (profile photo, resume PDF, 10 certificates)", () => {
+    const initialData = readSrc("src/lib/initialData.ts");
+    const hero = readSrc("src/components/Hero.tsx");
+    const combined = `${initialData}\n${hero}`;
+
+    const importRegex = /from\s+["']@\/assets\/([^"']+)["']/g;
+    const matches = [...combined.matchAll(importRegex)];
+    assert.ok(matches.length >= 12, `Expected >= 12 bundled asset imports, found ${matches.length}`);
+
+    for (const [, relAsset] of matches) {
+      const fullPath = path.join(ROOT, "src/assets", relAsset);
+      assert.ok(fs.existsSync(fullPath), `Missing asset file: ${fullPath}`);
+      const stat = fs.statSync(fullPath);
+      assert.ok(stat.size > 0, `Asset file is empty: ${fullPath}`);
+    }
+  });
+
+  it("defines all public & admin routes cleanly in App.tsx", () => {
+    const appTsx = readSrc("src/App.tsx");
+    const requiredRoutes = [
+      'path="/"',
+      'path="/about"',
+      'path="/internship"',
+      'path="/projects"',
+      'path="/my-work"',
+      'path="/my-work/:slug"',
+      'path="/contact"',
+      'path="/admin/login"',
+      'path="/admin/dashboard"',
+    ];
+    for (const route of requiredRoutes) {
+      assert.ok(appTsx.includes(route), `Missing route definition in src/App.tsx: ${route}`);
+    }
+  });
+
+  it("registers all 6 portfolio project slugs and documentation components", () => {
+    const initialData = readSrc("src/lib/initialData.ts");
+    const expectedSlugs = [
+      "brain-tumor-xai",
+      "trustmoss",
+      "smart-coach-lms",
+      "caremate-ai",
+      "jlivechats",
+      "developer-portfolio",
+    ];
+    for (const slug of expectedSlugs) {
+      assert.ok(
+        initialData.includes(`slug: "${slug}"`),
+        `Project slug missing from src/lib/initialData.ts: ${slug}`
+      );
+    }
+
+    assert.ok(fs.existsSync(path.join(ROOT, "src/components/docs/DocLayout.tsx")));
+    assert.ok(fs.existsSync(path.join(ROOT, "src/components/docs/TableOfContents.tsx")));
+
+    const detailPage = readSrc("src/pages/ProjectDetailPage.tsx");
+    assert.ok(detailPage.includes("DocLayout"), "ProjectDetailPage must use DocLayout");
+    assert.ok(detailPage.includes('aria-labelledby='), "Sections must expose semantic aria-labelledby");
+  });
+
+  it("enforces contact privacy rules and accurate AWS course certificate labels", () => {
+    const initialData = readSrc("src/lib/initialData.ts");
+    const about = readSrc("src/components/About.tsx");
+    const contact = readSrc("src/components/Contact.tsx");
+    const hero = readSrc("src/components/Hero.tsx");
+
+    for (const [name, text] of [
+      ["initialData.ts", initialData],
+      ["About.tsx", about],
+      ["Contact.tsx", contact],
+      ["Hero.tsx", hero],
+    ]) {
+      assert.equal(text.includes("ITPL"), false, `Street address leaked in ${name}`);
+      assert.equal(text.includes("bhya23cs"), false, `College email leaked in ${name}`);
+    }
+
+    assert.ok(
+      hero.includes("Course · Infosys Springboard"),
+      "Hero stats card should state Course · Infosys Springboard"
+    );
+    assert.ok(
+      initialData.includes("AWS Certified Developer – Associate (Course Completion)"),
+      "Certification name should clearly specify Course Completion"
+    );
+    assert.ok(
+      initialData.includes("https://verify.onwingspan.com"),
+      "AWS course completion cert should retain verify.onwingspan.com verification link"
+    );
+  });
+
+  it("contains valid external URLs across projects and certifications", () => {
+    const initialData = readSrc("src/lib/initialData.ts");
+    const urlMatches = [...initialData.matchAll(/https?:\/\/[^\s"'`]+/g)].map((m) => m[0]);
+    assert.ok(urlMatches.length >= 10, "Expected project/profile HTTPS URLs in initialData.ts");
+    for (const url of urlMatches) {
+      assert.doesNotThrow(() => new URL(url), `Malformed URL: ${url}`);
+    }
+  });
+});

@@ -9,6 +9,8 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "node --test tests/portfolio.test.mjs",
+    "test:urls": "node tests/check-urls.mjs",
     "docker:up": "./docker-run.sh",
     "brain:build": "node brain/scripts/build-knowledge.mjs"
   },
