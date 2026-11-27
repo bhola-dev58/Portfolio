@@ -134,4 +134,22 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     }
     assert.ok(fs.existsSync(path.join(ROOT, "src/pages/SectionCardsPage.tsx")));
   });
+
+  it("aligns skill categories with resume structure and Core CS fundamentals", () => {
+    const initialData = readSrc("src/lib/initialData.ts");
+    const skillsSrc = readSrc("src/components/Skills.tsx");
+    for (const cat of [
+      "Programming Languages",
+      "Frontend",
+      "Backend",
+      "Databases",
+      "AI / ML",
+      "Cloud & DevOps",
+    ]) {
+      assert.ok(initialData.includes(`category: "${cat}"`), `Missing skill category: ${cat}`);
+    }
+    assert.equal(initialData.includes("VS Code"), false, "Filler 'VS Code' should be removed from skills");
+    assert.equal(initialData.includes("AI Integration"), false, "Filler 'AI Integration' should be removed from skills");
+    assert.ok(skillsSrc.includes("Core CS:"), "Skills section must render Core CS fundamentals strip");
+  });
 });

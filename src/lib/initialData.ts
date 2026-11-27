@@ -526,27 +526,32 @@ export const INITIAL_SKILLS: SkillCategory[] = [
   {
     id: "skill-1",
     category: "Programming Languages",
-    items: ["Python", "JavaScript", "TypeScript", "Java", "C++"]
+    items: ["Java", "JavaScript", "Python", "C++", "SQL"]
   },
   {
     id: "skill-2",
-    category: "Frameworks & Libraries",
-    items: ["React.js", "Node.js", "Express.js", "FastAPI", "TensorFlow"]
+    category: "Frontend",
+    items: ["React.js", "Next.js", "HTML5", "CSS3", "Tailwind CSS"]
   },
   {
     id: "skill-3",
-    category: "Databases",
-    items: ["MySQL", "MongoDB", "Firebase"]
+    category: "Backend",
+    items: ["Node.js", "Express.js", "FastAPI", "REST APIs", "Socket Programming"]
   },
   {
     id: "skill-4",
-    category: "Tools & Platforms",
-    items: ["Git", "GitHub", "VS Code", "Firebase", "CI/CD", "AI Integration"]
+    category: "Databases",
+    items: ["MongoDB", "MySQL", "PostgreSQL"]
   },
   {
     id: "skill-5",
     category: "AI / ML",
-    items: ["Generative-AI", "Agentic-AI", "RAG"]
+    items: ["Generative AI", "Agentic AI", "NLP", "Deep Learning", "CNN"]
+  },
+  {
+    id: "skill-6",
+    category: "Cloud & DevOps",
+    items: ["AWS (EC2, S3, Amplify)", "Docker", "CI/CD", "Git", "GitHub"]
   }
 ];
 
@@ -651,7 +656,7 @@ export const INITIAL_EDUCATION: Education[] = [
 export const INITIAL_PROFILE: ProfileData = {
   id: "profile-1",
   email_personal: "bhola.dev58@gmail.com",
-  address: "Bengaluru, Karnataka, India (Open to Remote)",
+  address: "Bengaluru, Karnataka, India (Open to On-site / Remote)",
   github: "https://github.com/bhola-dev58",
   linkedin: "https://linkedin.com/in/bhola-dev58",
   leetcode: "https://leetcode.com/u/bhola-dev58",

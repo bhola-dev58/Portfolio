@@ -302,7 +302,16 @@ export function useSkills() {
             if (error || !data || !Array.isArray(data) || data.length === 0) {
                 return INITIAL_SKILLS;
             }
-            return data as SkillCategory[];
+            const fetched = data as SkillCategory[];
+            const hasLegacyTaxonomy = fetched.some(
+                (c) =>
+                    c.category === 'Frameworks & Libraries' ||
+                    c.category === 'Tools & Platforms'
+            );
+            if (hasLegacyTaxonomy) {
+                return INITIAL_SKILLS;
+            }
+            return fetched;
         },
         initialData: INITIAL_SKILLS,
         staleTime: 1000 * 60 * 10,
