@@ -48,7 +48,7 @@ export const About = () => {
             <Card className="p-5 sm:p-6 bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-sm hover:border-primary/70 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] transition-all duration-300">
               <h3 className="text-base sm:text-lg font-bold mb-2.5 text-primary">Career Objective</h3>
               <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground font-medium">
-                Final-year Computer Science and Engineering student at <span className="text-card-foreground font-semibold">CMR Institute of Technology, Bengaluru</span> with hands-on experience in full-stack development, applied Generative AI, and technical training. Built and shipped production-ready platforms including <span className="text-card-foreground font-semibold">Smart Coach LMS</span> and <span className="text-card-foreground font-semibold">CareMate-AI</span>. Seeking SDE & Full-Stack Engineering roles in Bangalore & Remote.
+                Final-year Computer Science and Engineering student at <span className="text-card-foreground font-semibold">CMR Institute of Technology, Bengaluru</span>, with hands-on experience in full-stack development, backend engineering, Java and Generative AI. I build web applications, REST APIs, database-driven systems and AI-powered solutions using the <span className="text-card-foreground font-semibold">MERN stack, Java, Python, Docker and AWS</span>. Seeking SDE, Full-Stack and Backend Engineer roles in Bangalore &amp; Remote.
               </p>
 
               <div className="mt-5 pt-4 border-t border-border/60">
