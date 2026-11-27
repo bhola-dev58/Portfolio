@@ -10,6 +10,7 @@ interface PreviewCertState {
   title: string;
   issuer: string;
   url?: string;
+  thumbnail?: string;
   verifyUrl?: string;
 }
 
@@ -68,6 +69,7 @@ export const Certifications = () => {
                           title: cert.name,
                           issuer: cert.issuer,
                           url: cert.url,
+                          thumbnail: cert.thumbnail,
                           verifyUrl: cert.verifyUrl,
                         })
                       }
@@ -80,6 +82,7 @@ export const Certifications = () => {
                             title: cert.name,
                             issuer: cert.issuer,
                             url: cert.url,
+                            thumbnail: cert.thumbnail,
                             verifyUrl: cert.verifyUrl,
                           });
                         }
@@ -88,12 +91,12 @@ export const Certifications = () => {
                     >
                       {/* Inline Default Certificate Visual Thumbnail */}
                       {cardThumbnail && (
-                        <div className="relative w-full h-44 bg-muted/40 border-b border-border/60 overflow-hidden">
+                        <div className="relative w-full h-48 bg-white dark:bg-slate-950/90 border-b border-border/60 overflow-hidden p-2 flex items-center justify-center">
                           <img
                             src={cardThumbnail}
                             alt={`${cert.name} preview`}
                             loading="lazy"
-                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-contain rounded group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
                       )}
@@ -189,11 +192,15 @@ export const Certifications = () => {
                 </button>
               </div>
 
-              {/* Document / Image Preview Container */}
+              {/* Document / Image Preview Container (always prefer crisp rendered image) */}
               <div className="w-full h-[58vh] sm:h-[65vh] rounded-xl overflow-hidden bg-muted/30 border border-border flex items-center justify-center p-2">
-                {isImageAsset(previewCert.url) ? (
+                {isImageAsset(previewCert.thumbnail) || isImageAsset(previewCert.url) ? (
                   <img
-                    src={previewCert.url}
+                    src={
+                      isImageAsset(previewCert.url)
+                        ? previewCert.url
+                        : previewCert.thumbnail
+                    }
                     alt={previewCert.title}
                     className="w-full h-full object-contain rounded-lg"
                   />
