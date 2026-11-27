@@ -95,13 +95,13 @@ export const Skills = ({ showAll = false }: { showAll?: boolean }) => {
                 </div>
 
                 {hasMore && (
-                    <div className="mt-8 text-center">
+                    <div className="max-w-6xl mx-auto mt-5 flex justify-end">
                         <Link
                             to="/skills/all"
-                            className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-5 py-2 text-xs sm:text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md"
+                            className="group/link inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-primary"
                         >
                             <span>See More</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5" />
                         </Link>
                     </div>
                 )}
