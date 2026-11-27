@@ -62,7 +62,7 @@ export const Contact = () => {
                       </div>
                     </motion.div>
 
-                    {/* Personal Email via interactive mailto button (avoids bot scraping) */}
+                    {/* Visible Personal Email */}
                     <motion.div
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -72,18 +72,18 @@ export const Contact = () => {
                         <Mail className="w-4 h-4 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] text-muted-foreground font-medium mb-1">Email</p>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[11px] text-muted-foreground font-medium">Email</p>
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5">
                           <a
                             href={`mailto:${personalEmail}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 text-xs font-semibold transition-colors"
+                            className="text-xs sm:text-sm leading-snug font-medium text-card-foreground hover:text-primary hover:underline break-all transition-colors"
                           >
-                            <Mail className="w-3.5 h-3.5" /> Send Email
+                            {personalEmail}
                           </a>
                           <button
                             type="button"
                             onClick={() => handleCopy(personalEmail, "Email")}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground border border-border text-[11px] font-medium transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground border border-border text-[11px] font-medium transition-colors"
                             title="Copy email address"
                             aria-label="Copy email address"
                           >
@@ -94,7 +94,7 @@ export const Contact = () => {
                       </div>
                     </motion.div>
 
-                    {/* WhatsApp behind interactive button — no raw phone exposed */}
+                    {/* Visible Direct Message / WhatsApp */}
                     <motion.div
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -104,15 +104,28 @@ export const Contact = () => {
                         <MessageSquare className="w-4 h-4 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] text-muted-foreground font-medium mb-1">Direct Message</p>
-                        <a
-                          href="https://wa.me/919198709984?text=Hi%20Bhola,%20I%20reviewed%20your%20portfolio%20bhola-yadav.vercel.app%20and%20would%20like%20to%20discuss%20an%20opportunity!"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/70 hover:bg-muted text-foreground border border-border text-xs font-medium transition-colors"
-                        >
-                          Chat on WhatsApp <ExternalLink className="w-3 h-3" />
-                        </a>
+                        <p className="text-[11px] text-muted-foreground font-medium">WhatsApp / Direct Message</p>
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                          <a
+                            href="https://wa.me/919198709984?text=Hi%20Bhola,%20I%20reviewed%20your%20portfolio%20bhola-yadav.vercel.app%20and%20would%20like%20to%20discuss%20an%20opportunity!"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm leading-snug font-medium text-card-foreground hover:text-primary hover:underline transition-colors"
+                          >
+                            <span>+91 9198709984</span>
+                            <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy("+91 9198709984", "WhatsApp")}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground border border-border text-[11px] font-medium transition-colors"
+                            title="Copy WhatsApp number"
+                            aria-label="Copy WhatsApp number"
+                          >
+                            {copiedField === "WhatsApp" ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                            {copiedField === "WhatsApp" ? "Copied" : "Copy"}
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   </div>
