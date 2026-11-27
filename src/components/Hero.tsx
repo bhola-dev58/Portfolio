@@ -188,7 +188,7 @@ export const Hero = () => {
             >
               <div className="border-r border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/15 transition-colors h-full">
                 <p className="text-sm sm:text-base md:text-lg font-bold text-secondary leading-tight">200+</p>
-                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
+                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">DSA LeetCode Solved</p>
               </div>
               <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-amber-500/15 transition-colors h-full">
                 <p className="text-xs sm:text-sm md:text-base font-bold text-amber-600 dark:text-amber-400 leading-tight">AWS Developer Associate</p>
