@@ -348,11 +348,11 @@ export const Hero = () => {
                 transition={{ duration: 0.3 }}
               >
                 {/* Photo Circle */}
-                <div className="w-full h-full rounded-full overflow-hidden border-4 border-primary/40 shadow-2xl glow-effect">
+                <div className="w-full h-full rounded-full overflow-hidden border-4 border-primary/40 shadow-2xl glow-effect bg-white">
                   <img
                     src={profileImage}
                     alt="Bhola Yadav - Full-Stack Developer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
 
