@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Github, Linkedin, Mail, Code2, MessageSquare, Award, FileText, Download, ExternalLink } from "lucide-react";
+import { Github, Linkedin, Mail, Code2, MessageSquare, FileText, Download, ExternalLink } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import profileImage from "@/assets/profile.png";
 import resumePdf from "@/assets/resume/My_Resume.pdf";
-import awsCertPdf from "@/assets/certificates/AWS Certified Developer - Associate Certification.pdf";
 
 // Official Tech Brand SVG Logo Components
 const JavaLogo = () => (
@@ -187,17 +186,17 @@ export const Hero = () => {
               transition={{ duration: 0.4, delay: 0.65 }}
               className="grid grid-cols-3 items-stretch gap-2 sm:gap-3 max-w-lg mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3 rounded-2xl bg-background/40 dark:bg-slate-900/50 backdrop-blur-xl border border-border/60 dark:border-white/10 shadow-lg"
             >
-              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-primary/10 transition-colors h-full">
-                <p className="text-sm sm:text-base md:text-lg font-bold text-primary leading-tight">4</p>
-                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Full-Stack & AI Projects</p>
+              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-primary/15 transition-colors h-full">
+                <p className="text-sm sm:text-base md:text-lg font-bold text-primary leading-tight">1 Merged PR</p>
+                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">Open Source · CCExtractor</p>
               </div>
-              <div className="border-x border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/10 transition-colors h-full">
+              <div className="border-x border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/15 transition-colors h-full">
                 <p className="text-sm sm:text-base md:text-lg font-bold text-secondary leading-tight">200+</p>
-                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
+                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
               </div>
-              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-amber-500/10 transition-colors h-full">
+              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-amber-500/15 transition-colors h-full">
                 <p className="text-xs sm:text-sm md:text-base font-bold text-amber-600 dark:text-amber-400 leading-tight">AWS Developer Associate</p>
-                <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Course Certified · Infosys Springboard</p>
+                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">Course · Infosys Springboard</p>
               </div>
             </motion.div>
 
@@ -355,16 +354,6 @@ export const Hero = () => {
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
-
-                {/* Accurate Course Certificate Badge */}
-                <a
-                  href={awsCertPdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute bottom-1 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/95 dark:bg-slate-950/95 border-2 border-amber-500/80 shadow-xl text-[10px] md:text-[11px] font-extrabold text-amber-400 hover:text-amber-300 backdrop-blur-md transition-all cursor-pointer z-30 whitespace-nowrap hover:scale-105"
-                >
-                  <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" /> AWS Developer Course
-                </a>
               </motion.div>
             </div>
 
