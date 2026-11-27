@@ -126,7 +126,7 @@ const AdminLogin = () => {
 
           <Button
             type="submit"
-            className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 rounded-xl shadow-md shadow-orange-600/20 transition-all flex items-center justify-center gap-2 mt-2"
+            className="w-full bg-orange-600 hover:bg-orange-500 text-orange-50 font-semibold py-2.5 rounded-xl shadow-md shadow-orange-600/20 transition-all flex items-center justify-center gap-2 mt-2"
             disabled={loading}
           >
             {loading ? (
