@@ -10,7 +10,7 @@ export const Certifications = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const { data: certifications = [] } = useCertifications();
-  const [previewCert, setPreviewCert] = useState<{ title: string; issuer: string; url: string } | null>(null);
+  const [previewCert, setPreviewCert] = useState<{ title: string; issuer: string; url: string; verifyUrl?: string } | null>(null);
 
   return (
     <section id="certifications" className="py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
@@ -34,7 +34,7 @@ export const Certifications = () => {
                   <Card
                     onClick={() => {
                       if (cert.url) {
-                        setPreviewCert({ title: cert.name, issuer: cert.issuer, url: cert.url });
+                        setPreviewCert({ title: cert.name, issuer: cert.issuer, url: cert.url, verifyUrl: cert.verifyUrl });
                       }
                     }}
                     className="p-6 card-shadow bg-card/90 backdrop-blur-sm border-2 border-border hover:border-secondary/80 hover:shadow-secondary/25 hover:shadow-2xl transition-all duration-300 h-full group cursor-pointer flex flex-col justify-between"
@@ -55,7 +55,20 @@ export const Certifications = () => {
                       <span className="inline-flex items-center gap-1 group-hover:underline">
                         <Eye className="w-3.5 h-3.5" /> Preview Certificate
                       </span>
-                      <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-secondary transition-colors" />
+                      {cert.verifyUrl ? (
+                        <a
+                          href={cert.verifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-amber-500 hover:text-amber-400 hover:underline"
+                          title="Verify at Wingspan"
+                        >
+                          Verify <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-secondary transition-colors" />
+                      )}
                     </div>
                   </Card>
                 </motion.div>
@@ -130,14 +143,14 @@ export const Certifications = () => {
 
               {/* Modal Footer Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border mt-3">
-                <p className="text-[11px] text-muted-foreground">Click button to open original link in new tab.</p>
+                <p className="text-[11px] text-muted-foreground">Click button to verify credential in new tab.</p>
                 <a
-                  href={previewCert.url}
+                  href={previewCert.verifyUrl || previewCert.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary text-secondary-foreground font-semibold hover:bg-secondary/90 shadow-md text-xs transition-all"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" /> Open Verification Link
+                  <ExternalLink className="w-3.5 h-3.5" /> {previewCert.verifyUrl ? "Verify Credential (Wingspan)" : "Open Verification Link"}
                 </a>
               </div>
             </motion.div>

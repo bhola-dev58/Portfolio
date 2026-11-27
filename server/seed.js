@@ -470,14 +470,15 @@ const seed = async () => {
     const existingCerts = await Certification.countDocuments();
     if (existingCerts === 0) {
         await Certification.insertMany([
-            { name: 'National Engineering Contest Participant', issuer: 'Example Platform', url: '#' },
-            { name: 'React Development Specialization Certificate', issuer: 'Example Platform', url: '#' },
-            { name: 'Web Technology Practical Internship Program', issuer: 'Example Platform', url: '#' },
-            { name: 'Cloud Infrastructure Essentials Course', issuer: 'Example Platform', url: '#' },
-            { name: 'Full-Stack Software Architecture Certification', issuer: 'Example Platform', url: '#' },
-            { name: 'Advanced Object-Oriented Design', issuer: 'Example Platform', url: '#' },
+            { name: 'AWS Certified Developer – Associate (Course Completion)', issuer: 'Infosys Springboard, Aug 2026', url: 'https://verify.onwingspan.com', verifyUrl: 'https://verify.onwingspan.com' },
+            { name: 'React E-Commerce Platform Masterclass', issuer: 'Scaler (2026)', url: '#' },
+            { name: 'JavaScript Full-Stack Development', issuer: 'Udemy (2025)', url: '#' },
+            { name: 'Full-Stack Web Development Mastery', issuer: 'Udemy (2024)', url: '#' },
+            { name: 'Programming with Java', issuer: 'NPTEL (2024)', url: '#' },
+            { name: 'Azure 303 for Beginners', issuer: 'Microsoft / Simplilearn', url: '#' },
+            { name: 'Flipkart GRID 6.0 Participant', issuer: 'Unstop (2024)', url: '#' },
         ]);
-        console.log('Certification records created (6)');
+        console.log('Certification records created (7)');
     } else {
         console.log(`Certifications already has ${existingCerts} records`);
     }

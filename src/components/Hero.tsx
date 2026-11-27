@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Github, Linkedin, Mail, Code2, MessageSquare, Award, FileText, Download, ExternalLink } from "lucide-react";
@@ -60,29 +60,35 @@ const NextjsLogo = () => (
   </svg>
 );
 
-const AILogo = () => (
-  <svg viewBox="0 0 24 24" className="w-6 h-6">
-    <path fill="url(#aiGrad)" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2z" />
-    <defs>
-      <linearGradient id="aiGrad" x1="2" y1="2" x2="22" y2="22">
-        <stop offset="0%" stopColor="#ec4899" />
-        <stop offset="100%" stopColor="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
-
 const AWSLogo = () => (
-  <svg viewBox="-8 -8 272 272" className="h-3 md:h-3">
-    <path fill="#FF9900" d="M219.6 182.2c-29 21.3-71.1 32.7-107.1 32.7-50.8 0-96.7-19-131.4-50.7-2.7-2.5-2.9-5.9-.4-8.6 2.5-2.7 5.9-2.9 8.6-.4 32.2 29.5 75 47.2 122.4 47.2 33.5 0 72.7-10.6 99.7-30.4 3.3-2.4 7.9-1.7 10.3 1.6 2.4 3.3 1.7 7.9-1.6 10.3z" />
-    <path fill="#FF9900" d="M233.7 168.1c-3.8-4.8-21.8-4.5-26.6-3.9-1.4.2-1.9-1.5-.7-2.3 7.8-5.6 22.4-3.9 26.7.4 4.4 4.3 3 18.9-2.3 26.9-.9 1.3-2.6.8-2.3-.7.7-4.7 1.5-22.8-.8-20.4z" />
-    <path fill="currentColor" d="M102.2 149.1c-7 5.2-16.9 7.8-29.6 7.8-11.3 0-20.3-2.2-27-6.6-6.7-4.4-10-10.3-10-17.7 0-6.8 2.9-12.4 8.6-16.7 5.7-4.4 14.1-7 25-8.1l26.1-2.3v-4.4c0-5.5-1.8-9.6-5.4-12.4-3.6-2.8-9.1-4.2-16.5-4.2-6 0-11.6 1-16.9 2.9-5.2 1.9-9.6 4.7-13 8.3l-8.1-10.4c4.9-5.2 11-9.1 18.4-11.6 7.4-2.6 15.3-3.9 23.8-3.9 13.6 0 23.7 2.9 30.4 8.7 6.7 5.8 10.1 14.4 10.1 25.7v45h-16.2v-10.3zm-.7-26.2l-20.3 2c-6.5.7-11.5 2.3-14.9 4.8-3.4 2.5-5.1 5.9-5.1 10.2 0 3.8 1.6 6.7 4.8 8.7 3.2 2 7.8 3.1 13.9 3.1 8.3 0 14.8-2.3 19.4-6.8 4.6-4.6 7-10.5 7-17.9v-4.1zM151.7 156.9l-17.7-62.1h18.2l9.9 39.3c2.6 10.4 4.6 19.6 5.9 27.7h.6c1.3-8.1 3.3-17.3 5.9-27.7l9.9-39.3h18.2l-17.7 62.1h-18.2zm61.4 0l-17.5-62.1h18.2l9.7 39.3c2.6 10.4 4.6 19.6 5.9 27.7h.6c1.3-8.1 3.3-17.3 5.9-27.7l9.7-39.3h18.2l-17.5 62.1h-18.2z" />
-  </svg>
-);
-
-const PostgresLogo = () => (
-  <svg viewBox="0 0 128 128" className="w-6 h-6">
-    <path fill="#336791" d="M115.1 26.7C112 22.1 107.4 18.8 102.1 16.8 96.2 14.4 89.4 13.5 82.5 13.5c-8.8 0-17.1 1.9-24.5 5.7C52.4 15.6 44.3 13.5 35.5 13.5c-10.4 0-19.8 3.5-26.8 10-6.8 6.3-10.4 14.8-10.3 24.1.2 13.9 8.7 25.9 21.2 31.7 1.5.7 3.1 1.3 4.7 1.8 6.4 2 13.2 2.7 20 2.1 4.4 4.1 10 6.8 16.2 7.8 4 .6 8.1.2 12-1.2 4.5 7.1 7.1 15.6 7.6 24.3H96c-.6-11.9-4.4-23.2-10.6-32.8 9.7-4.5 17.2-12.3 21-22.1 4.5-11.8 3.5-24.3-4.7-34.9zm-80.3 41.6c-11-3.1-18.5-12.8-18.7-24.2-.1-7.5 2.8-14.4 8.1-19.4 5.2-4.8 12.3-7.5 19.9-7.5 5.5 0 10.9 1.4 15.7 4-5.5 3.9-9.6 9.2-12.1 15.4-3.5 8.8-3.4 18.5.3 27.1-4.3 1.7-8.9 3.2-13.2 4.6zm45.8-31.5c-.5 1-1.2 1.8-2.2 2.3-1 .5-2.1.5-3.2.1-1.1-.5-1.9-1.2-2.4-2.2-.5-1-.5-2.1-.1-3.2.5-1 1.2-1.9 2.2-2.4 1-.5 2.1-.5 3.2-.1 1.1.5 1.9 1.2 2.4 2.2.4 1 .4 2.2.1 3.3z" />
+  <svg viewBox="0 0 64 48" className="w-7 h-7 text-slate-900 dark:text-white">
+    <text
+      x="32"
+      y="23"
+      textAnchor="middle"
+      fontSize="18"
+      fontWeight="900"
+      fill="currentColor"
+      fontFamily="system-ui, -apple-system, sans-serif"
+      letterSpacing="-0.5"
+    >
+      aws
+    </text>
+    <path
+      d="M12 31c12 8.5 28 8.5 40 0"
+      stroke="#FF9900"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      fill="none"
+    />
+    <path
+      d="M47 28l6 2-2 6"
+      stroke="#FF9900"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
   </svg>
 );
 
@@ -94,22 +100,6 @@ const MongoDBLogo = () => (
   </svg>
 );
 
-const ExpressLogo = () => (
-  <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
-    <text
-      x="12"
-      y="16.5"
-      textAnchor="middle"
-      fontSize="14"
-      fontWeight="900"
-      fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-      letterSpacing="-0.5px"
-    >
-      ex
-    </text>
-  </svg>
-);
-
 const DockerLogo = () => (
   <svg viewBox="0 0 24 24" className="w-6 h-6">
     <path fill="#2496ED" d="M13.98 11.08h1.86v1.74h-1.86zm-2.42 0h1.87v1.74h-1.87zm-2.43 0h1.87v1.74H9.13zm-2.43 0h1.87v1.74H6.7zm4.86-2.28h1.87v1.74h-1.87zm-2.43 0h1.87v1.74H9.13zm-2.43 0h1.87v1.74H6.7zm2.43-2.28h1.87v1.74H9.13zm12.35 6.78c-.46-.33-1.54-.44-2.38-.28-.27-.72-.73-1.34-1.31-1.78-.34-.26-.87-.45-1.34-.45h-.26c-.19-.48-.48-.92-.85-1.28l-.34.34c.29.3.52.66.67 1.05-.12.01-.25.03-.37.06-.9.2-1.63.78-2.02 1.6h-.37v-1.74h-1.87v1.74h-.54c-.26 0-.5.06-.72.18V6.5h1.87V4.76h-1.87V3h-1.86v1.76H9.13V3H7.26v1.76H5.4V6.5h1.86v4.54H4.5v1.74h1.76c-.03.22-.05.45-.05.68 0 3.37 2.74 6.1 6.1 6.1 3.23 0 5.89-2.5 6.08-5.7.53-.12 1.13-.08 1.63.15.5.24.89.65 1.1 1.16.08.19.26.31.46.31.05 0 .1 0 .15-.02.25-.09.38-.37.29-.62-.26-.74-.82-1.34-1.55-1.68z" />
@@ -117,15 +107,7 @@ const DockerLogo = () => (
 );
 
 export const Hero = () => {
-  const [isMobile, setIsMobile] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   const handleScrollTo = (id: string) => {
     const element = document.getElementById(id);
@@ -134,30 +116,23 @@ export const Hero = () => {
     }
   };
 
-  // Tech items for inner orbit (Clockwise rotation)
+  // Clear, recognizable icons positioned purely with Tailwind utility classes
   const innerOrbitSkills = [
-    { name: "Java", icon: <JavaLogo />, angle: 0, border: "border-amber-500/60" },
-    { name: "Python", icon: <PythonLogo />, angle: 72, border: "border-purple-500/60" },
-    { name: "React", icon: <ReactLogo />, angle: 144, border: "border-cyan-500/60" },
-    { name: "Node.js", icon: <NodeLogo />, angle: 216, border: "border-emerald-500/60" },
-    { name: "Express.js", icon: <ExpressLogo />, angle: 288, border: "border-slate-400/60" },
+    { name: "Java", icon: <JavaLogo />, pos: "top-[14.6%] right-[14.6%] translate-x-1/2 -translate-y-1/2", border: "border-amber-500/70" },
+    { name: "Python", icon: <PythonLogo />, pos: "bottom-[14.6%] right-[14.6%] translate-x-1/2 translate-y-1/2", border: "border-sky-500/70" },
+    { name: "React", icon: <ReactLogo />, pos: "bottom-[14.6%] left-[14.6%] -translate-x-1/2 translate-y-1/2", border: "border-cyan-400/70" },
+    { name: "Node.js", icon: <NodeLogo />, pos: "top-[14.6%] left-[14.6%] -translate-x-1/2 -translate-y-1/2", border: "border-emerald-500/70" },
   ];
 
-  // Tech items for outer orbit (Counter-Clockwise rotation)
   const outerOrbitSkills = [
-    { name: "Next.js", icon: <NextjsLogo />, angle: 0, border: "border-slate-300/60" },
-    { name: "AI / ML", icon: <AILogo />, angle: 60, border: "border-rose-500/60" },
-    { name: "MongoDB", icon: <MongoDBLogo />, angle: 120, border: "border-emerald-500/60" },
-    { name: "Docker", icon: <DockerLogo />, angle: 180, border: "border-blue-400/60" },
-    { name: "AWS", icon: <AWSLogo />, angle: 240, border: "border-amber-400/60" },
-    { name: "PostgreSQL", icon: <PostgresLogo />, angle: 300, border: "border-blue-500/60" },
+    { name: "Next.js", icon: <NextjsLogo />, pos: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2", border: "border-slate-400/70" },
+    { name: "AWS", icon: <AWSLogo />, pos: "top-1/2 right-0 translate-x-1/2 -translate-y-1/2", border: "border-amber-400/70" },
+    { name: "MongoDB", icon: <MongoDBLogo />, pos: "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2", border: "border-emerald-500/70" },
+    { name: "Docker", icon: <DockerLogo />, pos: "top-1/2 left-0 -translate-x-1/2 -translate-y-1/2", border: "border-blue-400/70" },
   ];
-
-  const outerRadius = isMobile ? 155 : 230;
-  const innerRadius = isMobile ? 105 : 160;
 
   return (
-    <section id="home" className=" flex items-center justify-center relative overflow-hidden px-4 pt-[8rem] pb-16">
+    <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 pt-[7rem] pb-24">
       <div className="container mx-auto z-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-7xl mx-auto">
           {/* Left Section - Text Content */}
@@ -167,8 +142,19 @@ export const Hero = () => {
             transition={{ duration: 0.8 }}
             className="text-center lg:text-left lg:pr-6"
           >
+            {/* Recruiter Availability Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold mb-5"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Open to SDE roles · Bengaluru
+            </motion.div>
+
             <motion.h1
-              className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6"
+              className="text-5xl md:text-6xl lg:text-7xl font-bold mb-5"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
@@ -177,7 +163,7 @@ export const Hero = () => {
             </motion.h1>
 
             <motion.p
-              className="text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-4 font-semibold"
+              className="text-xl md:text-2xl lg:text-3xl text-slate-800 dark:text-slate-100 mb-4 font-semibold"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -186,52 +172,62 @@ export const Hero = () => {
             </motion.p>
 
             <motion.p
-              className="text-base md:text-lg text-muted-foreground mb-8"
+              className="text-base md:text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              Crafting high-performance web applications & AI solutions with <span className="text-foreground font-semibold">Javascript, Java, Python, ReactJS, Node.js, Express.js, MongoDB, Docker, and PostgreSQL</span>.
+              I build full-stack web apps and real-time AI agents with <span className="text-foreground font-semibold">React, Node.js, Python, FastAPI, and AWS</span>.
             </motion.p>
 
-            {/* Impact-Driven Stats Bar with Interactive Soft Neumorphic Card */}
+            {/* Impact-Driven Stats Bar — Uniform Equal-Height Alignment */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={{ scale: 1.02, y: -2 }}
-              transition={{ duration: 0.3 }}
-              className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-md mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3.5 rounded-2xl bg-background/30 dark:bg-slate-900/40 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-[6px_6px_18px_rgba(0,0,0,0.08),-6px_-6px_18px_rgba(255,255,255,0.6)] dark:shadow-[8px_8px_24px_rgba(0,0,0,0.7),-6px_-6px_20px_rgba(255,255,255,0.03)] hover:border-primary/40 transition-all duration-300 text-center cursor-default group"
+              transition={{ duration: 0.4, delay: 0.65 }}
+              className="grid grid-cols-3 items-stretch gap-2 sm:gap-3 max-w-lg mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3 rounded-2xl bg-background/40 dark:bg-slate-900/50 backdrop-blur-xl border border-border/60 dark:border-white/10 shadow-lg"
             >
-              <div className="p-1 sm:p-1.5 rounded-xl group-hover:bg-primary/10 transition-colors shadow-[inset_1px_1px_3px_rgba(0,0,0,0.05)] dark:shadow-[inset_1px_1px_3px_rgba(0,0,0,0.3)]">
-                <p className="text-xs sm:text-base md:text-lg font-bold text-primary group-hover:scale-105 transition-transform leading-snug">4+ Web Apps</p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium leading-tight mt-0.5">Shipped to Prod</p>
+              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-primary/10 transition-colors h-full">
+                <p className="text-xs sm:text-base md:text-lg font-bold text-primary leading-tight">6+ Production Apps</p>
+                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Web & AI Systems</p>
               </div>
-              <div className="border-x border-border/40 p-1 sm:p-1.5 rounded-xl group-hover:bg-secondary/10 transition-colors shadow-[inset_1px_1px_3px_rgba(0,0,0,0.05)] dark:shadow-[inset_1px_1px_3px_rgba(0,0,0,0.3)]">
-                <p className="text-xs sm:text-base md:text-lg font-bold text-secondary group-hover:scale-105 transition-transform leading-snug">180+</p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium leading-tight mt-0.5">LeetCode Solved</p>
+              <div className="border-x border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/10 transition-colors h-full">
+                <p className="text-xs sm:text-base md:text-lg font-bold text-secondary leading-tight">180+</p>
+                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
               </div>
-              <div className="p-1 sm:p-1.5 rounded-xl group-hover:bg-emerald-500/10 transition-colors shadow-[inset_1px_1px_3px_rgba(0,0,0,0.05)] dark:shadow-[inset_1px_1px_3px_rgba(0,0,0,0.3)]">
-                <p className="text-xs sm:text-base md:text-lg font-bold text-emerald-500 group-hover:scale-105 transition-transform leading-snug">AWS Certified</p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium leading-tight mt-0.5">Infosys Springboard</p>
+              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-amber-500/10 transition-colors h-full">
+                <p className="text-xs sm:text-sm md:text-base font-bold text-amber-600 dark:text-amber-400 leading-tight">AWS Developer Associate</p>
+                <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Course Certified · Infosys Springboard</p>
               </div>
             </motion.div>
 
+            {/* Clear Button Hierarchy: 1 Primary, 1 Secondary Outline, 1 Subtle Ghost */}
             <motion.div
-              className="flex flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start"
+              className="flex flex-wrap items-center gap-3 sm:gap-4 justify-center lg:justify-start"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
               <Button
                 size="lg"
-                className="rounded-full px-5 sm:px-8 py-5 sm:py-6 text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg shadow-orange-500/25 glow-effect"
+                className="rounded-full px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg shadow-orange-500/25 glow-effect cursor-pointer"
                 onClick={() => handleScrollTo("projects")}
               >
                 View Projects
               </Button>
               <Button
                 size="lg"
-                className="rounded-full px-5 sm:px-8 py-5 sm:py-6 text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-500/25 font-semibold gap-2"
+                variant="outline"
+                className="rounded-full px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base border-2 border-primary/80 text-foreground hover:bg-primary/10 hover:text-primary font-semibold cursor-pointer gap-2"
+                onClick={() => setIsResumeOpen(true)}
+              >
+                <FileText className="w-4 h-4" />
+                My Resume
+              </Button>
+              <Button
+                size="default"
+                variant="ghost"
+                className="rounded-full px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/10 font-medium gap-1.5"
                 asChild
               >
                 <a
@@ -241,15 +237,6 @@ export const Hero = () => {
                 >
                   <MessageSquare className="w-4 h-4" /> Quick Chat
                 </a>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="rounded-full px-5 sm:px-8 py-5 sm:py-6 text-sm sm:text-base border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold cursor-pointer gap-2"
-                onClick={() => setIsResumeOpen(true)}
-              >
-                <FileText className="w-4 h-4" />
-                My Resume
               </Button>
             </motion.div>
 
@@ -263,7 +250,7 @@ export const Hero = () => {
                 href="https://github.com/bhola-dev58"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
                 aria-label="GitHub Profile"
               >
                 <Github className="w-7 h-7" />
@@ -272,7 +259,7 @@ export const Hero = () => {
                 href="https://linkedin.com/in/bhola-dev58"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-secondary transition-colors"
+                className="text-slate-600 dark:text-slate-300 hover:text-secondary transition-colors"
                 aria-label="LinkedIn Profile"
               >
                 <Linkedin className="w-7 h-7" />
@@ -281,14 +268,14 @@ export const Hero = () => {
                 href="https://leetcode.com/u/bhola-dev58"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
                 aria-label="LeetCode Profile"
               >
                 <Code2 className="w-7 h-7" />
               </a>
               <a
                 href="mailto:bhola.dev58@gmail.com"
-                className="text-muted-foreground hover:text-secondary transition-colors"
+                className="text-slate-600 dark:text-slate-300 hover:text-secondary transition-colors"
                 aria-label="Email Direct"
               >
                 <Mail className="w-7 h-7" />
@@ -309,32 +296,23 @@ export const Hero = () => {
               animate={{ rotate: -360 }}
               transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
             >
-              {outerOrbitSkills.map((skill, index) => {
-                const rad = (skill.angle * Math.PI) / 180;
-                const x = outerRadius * Math.cos(rad);
-                const y = outerRadius * Math.sin(rad);
-
-                return (
-                  <div
-                    key={index}
-                    className="absolute top-1/2 left-1/2 pointer-events-auto"
-                    style={{
-                      transform: `translate(${x}px, ${y}px) translate(-50%, -50%)`,
-                    }}
+              {outerOrbitSkills.map((skill, index) => (
+                <div
+                  key={index}
+                  className={`absolute ${skill.pos} pointer-events-auto`}
+                >
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
+                    className={`w-11 h-11 md:w-13 md:h-13 rounded-full bg-background/90 dark:bg-slate-900/90 backdrop-blur-md border-2 ${skill.border} shadow-xl flex items-center justify-center hover:scale-125 transition-all group relative cursor-pointer`}
                   >
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
-                      className={`w-10 h-10 md:w-12 md:h-12 rounded-full bg-transparent border-2 ${skill.border} shadow-xl flex items-center justify-center hover:scale-125 transition-all group relative cursor-pointer`}
-                    >
-                      <span className="w-6 h-6 md:w-8 md:h-8 flex items-center justify-center [&_svg]:w-full [&_svg]:h-full">{skill.icon}</span>
-                      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white border border-border shadow-md whitespace-nowrap pointer-events-none z-30">
-                        {skill.name}
-                      </span>
-                    </motion.div>
-                  </div>
-                );
-              })}
+                    <span className="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center">{skill.icon}</span>
+                    <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white border border-border shadow-md whitespace-nowrap pointer-events-none z-30">
+                      {skill.name}
+                    </span>
+                  </motion.div>
+                </div>
+              ))}
             </motion.div>
 
             {/* Inner Solar Orbit Ring */}
@@ -343,32 +321,23 @@ export const Hero = () => {
               animate={{ rotate: 360 }}
               transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
             >
-              {innerOrbitSkills.map((skill, index) => {
-                const rad = (skill.angle * Math.PI) / 180;
-                const x = innerRadius * Math.cos(rad);
-                const y = innerRadius * Math.sin(rad);
-
-                return (
-                  <div
-                    key={index}
-                    className="absolute top-1/2 left-1/2 pointer-events-auto"
-                    style={{
-                      transform: `translate(${x}px, ${y}px) translate(-50%, -50%)`,
-                    }}
+              {innerOrbitSkills.map((skill, index) => (
+                <div
+                  key={index}
+                  className={`absolute ${skill.pos} pointer-events-auto`}
+                >
+                  <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+                    className={`w-11 h-11 md:w-12 md:h-12 rounded-full bg-background/90 dark:bg-slate-900/90 backdrop-blur-md border-2 ${skill.border} shadow-lg flex items-center justify-center hover:scale-125 transition-all group relative cursor-pointer`}
                   >
-                    <motion.div
-                      animate={{ rotate: -360 }}
-                      transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-                      className={`w-10 h-10 md:w-12 md:h-12 rounded-full bg-transparent border-2 ${skill.border} shadow-lg flex items-center justify-center hover:scale-125 transition-all group relative cursor-pointer`}
-                    >
-                      <span className="w-6 h-6 md:w-8 md:h-8 flex items-center justify-center [&_svg]:w-full [&_svg]:h-full">{skill.icon}</span>
-                      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white border border-border shadow-md whitespace-nowrap pointer-events-none z-30">
-                        {skill.name}
-                      </span>
-                    </motion.div>
-                  </div>
-                );
-              })}
+                    <span className="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center">{skill.icon}</span>
+                    <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white border border-border shadow-md whitespace-nowrap pointer-events-none z-30">
+                      {skill.name}
+                    </span>
+                  </motion.div>
+                </div>
+              ))}
             </motion.div>
 
             {/* Center Profile Photo Frame (The Core / Sun) */}
@@ -387,14 +356,14 @@ export const Hero = () => {
                   />
                 </div>
 
-                {/* Verified AWS Badge Floating Over Bottom Border */}
+                {/* Accurate Course Certificate Badge */}
                 <a
                   href={awsCertPdf}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute bottom-1 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/95 dark:bg-slate-950/95 border-2 border-amber-500/80 shadow-xl text-[10px] md:text-[11px] font-extrabold text-amber-400 hover:text-amber-300 backdrop-blur-md transition-all cursor-pointer z-30 whitespace-nowrap hover:scale-105"
                 >
-                  <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" /> AWS Certified Dev
+                  <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" /> AWS Developer Course
                 </a>
               </motion.div>
             </div>
@@ -406,11 +375,11 @@ export const Hero = () => {
       </div>
 
       <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
-        animate={{ y: [0, 10, 0] }}
+        className="hidden md:block absolute bottom-4 left-1/2 -translate-x-1/2"
+        animate={{ y: [0, 8, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        <div className="w-6 h-10 border-2 border-primary rounded-full flex justify-center">
+        <div className="w-6 h-10 border-2 border-primary/70 rounded-full flex justify-center">
           <motion.div
             className="w-1.5 h-3 bg-primary rounded-full mt-2"
             animate={{ y: [0, 12, 0] }}

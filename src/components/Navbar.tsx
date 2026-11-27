@@ -7,10 +7,8 @@ const navItems = [
   { name: "Home", targetId: "home", path: "/" },
   { name: "About", targetId: "about", path: "/" },
   { name: "Skills", targetId: "skills", path: "/" },
-  { name: "Internship", targetId: "experience", path: "/" },
-  { name: "My Work", targetId: "my-work", path: "/my-work" },
   { name: "Projects", targetId: "projects", path: "/" },
-  { name: "Certifications", targetId: "certifications", path: "/" },
+  { name: "Experience", targetId: "experience", path: "/" },
   { name: "Contact", targetId: "contact", path: "/" },
 ];
 
@@ -55,10 +53,10 @@ export const Navbar = () => {
     }
   };
 
-  // Active section tracking with IntersectionObserver
+  // Active section tracking based on actual scroll position in the viewport
   useEffect(() => {
-    if (location.pathname.startsWith("/my-work")) {
-      setActiveSection("my-work");
+    if (location.pathname.startsWith("/my-work") || location.pathname === "/projects") {
+      setActiveSection("projects");
       return;
     }
 
@@ -67,29 +65,39 @@ export const Navbar = () => {
       return;
     }
 
-    const observers = navItems.filter(i => i.path === "/").map((item) => {
-      const el = document.getElementById(item.targetId);
-      if (!el) return null;
+    const updateActiveSection = () => {
+      if (window.scrollY < 100) {
+        setActiveSection("home");
+        return;
+      }
 
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveSection(item.targetId);
-          }
-        },
-        {
-          rootMargin: "-25% 0px -55% 0px",
-        }
-      );
-      observer.observe(el);
-      return { observer, el, targetId: item.targetId };
-    });
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      if (nearBottom) {
+        setActiveSection("contact");
+        return;
+      }
 
-    return () => {
-      observers.forEach((obs) => {
-        if (obs) obs.observer.unobserve(obs.el);
-      });
+      const sections = navItems
+        .map((item) => {
+          const el = document.getElementById(item.targetId);
+          return el ? { targetId: item.targetId, top: el.getBoundingClientRect().top } : null;
+        })
+        .filter((s): s is { targetId: string; top: number } => s !== null)
+        .sort((a, b) => a.top - b.top);
+
+      // Pick the last section whose top has scrolled above the active threshold
+      const passed = sections.filter((s) => s.top <= 180);
+      if (passed.length > 0) {
+        setActiveSection(passed[passed.length - 1].targetId);
+      } else {
+        setActiveSection("home");
+      }
     };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveSection);
   }, [location.pathname]);
 
   const handleNavClick = (item: { name: string; targetId: string; path?: string }) => {

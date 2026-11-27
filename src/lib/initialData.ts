@@ -69,6 +69,7 @@ export interface Certification {
   name: string;
   issuer: string;
   url?: string;
+  verifyUrl?: string;
 }
 
 export interface Education {
@@ -537,9 +538,10 @@ export const INITIAL_SKILLS: SkillCategory[] = [
 export const INITIAL_CERTIFICATIONS: Certification[] = [
   {
     id: "cert-0",
-    name: "AWS Certified Developer - Associate Certification",
-    issuer: "Infosys Springboard (2026)",
-    url: awsCertPdf
+    name: "AWS Certified Developer – Associate (Course Completion)",
+    issuer: "Infosys Springboard, Aug 2026",
+    url: awsCertPdf,
+    verifyUrl: "https://verify.onwingspan.com"
   },
   {
     id: "cert-1",

@@ -72,6 +72,7 @@ const certificationSchema = new mongoose.Schema({
     name: { type: String, required: true },
     issuer: { type: String, required: true },
     url: { type: String, required: true },
+    verifyUrl: { type: String, default: '' },
 }, { timestamps: true });
 
 // Education Schema
