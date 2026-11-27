@@ -34,17 +34,17 @@ const seed = async () => {
     if (!existingProfile) {
         await Profile.create({
             email_personal: 'user.personal@example.com',
-            email_college: 'user.college@example.edu',
-            phone_in: '+91-0000000000',
-            phone_np: '+977-0000000000',
-            address: 'ITPL Main Road Bengaluru, Karnataka, India',
-            address_temp: 'ITPL Main Road Bengaluru, Karnataka, India',
-            address_perm: 'ITPL Main Road Bengaluru, Karnataka, India',
+            email_college: '',
+            phone_in: '',
+            phone_np: '',
+            address: 'Bengaluru, Karnataka, India (Open to Remote)',
+            address_temp: '',
+            address_perm: '',
             github: 'https://github.com/placeholder-github',
             linkedin: 'https://linkedin.com/in/placeholder-linkedin',
             leetcode: 'https://leetcode.com/u/placeholder-leetcode',
-            status_text: 'Computer Science and Engineering Student',
-            open_for: 'Open to internship and full-time opportunities',
+            status_text: 'Final-Year B.E. CSE, CMRIT Bengaluru',
+            open_for: 'Seeking SDE / Full-Stack & AI Developer roles in Bangalore & Remote',
         });
         console.log('Profile created');
     } else {

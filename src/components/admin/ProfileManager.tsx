@@ -68,7 +68,7 @@ export const ProfileManager = () => {
                                     address_perm: val,
                                 });
                             }}
-                            placeholder="ITPL Main Road Bengaluru, Karnataka, India"
+                            placeholder="Bengaluru, Karnataka, India (Open to Remote)"
                             className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400"
                         />
                     </div>

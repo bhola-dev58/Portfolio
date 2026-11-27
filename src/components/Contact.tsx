@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, MapPin, Github, Linkedin, Code2, Send, Copy, Check, MessageSquare } from "lucide-react";
+import { Mail, MapPin, Github, Linkedin, Code2, Send, Copy, Check, MessageSquare, ExternalLink } from "lucide-react";
 import { useProfile, messages as messagesApi } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -24,19 +24,14 @@ export const Contact = () => {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const contactInfo = [
-    { icon: MessageSquare, label: "WhatsApp Direct", value: "+91-9198709984", href: "https://wa.me/919198709984?text=Hi%20Bhola,%20I%20reviewed%20your%20portfolio%20bhola-yadav.com.np!", copyable: true },
-    { icon: Mail, label: "Personal Email", value: profile.email_personal, href: `mailto:${profile.email_personal}`, copyable: true },
-    { icon: Mail, label: "College Email", value: profile.email_college, href: `mailto:${profile.email_college}`, copyable: true },
-    { icon: Phone, label: "Phone (India)", value: profile.phone_in, href: `tel:${profile.phone_in}`, copyable: true },
-    { icon: MapPin, label: "Address", value: profile.address || profile.address_temp || "ITPL Main Road Bengaluru, Karnataka, India", href: null, copyable: false },
-  ];
+  const personalEmail = profile.email_personal || "bhola.dev58@gmail.com";
+  const locationLabel = "Bengaluru, Karnataka, India (Open to Remote)";
 
   const socialLinks = [
-    { icon: MessageSquare, label: "WhatsApp", href: "https://wa.me/919198709984", color: "hover:text-emerald-500" },
     { icon: Github, label: "GitHub", href: profile.github, color: "hover:text-primary" },
     { icon: Linkedin, label: "LinkedIn", href: profile.linkedin, color: "hover:text-secondary" },
     { icon: Code2, label: "LeetCode", href: profile.leetcode, color: "hover:text-primary" },
+    { icon: MessageSquare, label: "WhatsApp", href: "https://wa.me/919198709984?text=Hi%20Bhola,%20I%20reviewed%20your%20portfolio%20and%20would%20like%20to%20connect!", color: "hover:text-emerald-500" },
   ];
 
   return (
@@ -51,39 +46,75 @@ export const Contact = () => {
               <div className="grid md:grid-cols-2 gap-8">
                 <div>
                   <h3 className="text-2xl font-bold mb-6 text-card-foreground">Contact Information</h3>
-                  <div className="space-y-4">
-                    {contactInfo.map((info, index) => (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        whileHover={{ scale: 1.03, x: 4 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                        className="flex items-start gap-4 transition-all cursor-default group"
-                      >
-                        <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 group-hover:scale-110 transition-all shrink-0"><info.icon className="w-5 h-5 text-primary" /></div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-muted-foreground font-medium">{info.label}</p>
-                          <div className="flex items-center gap-2">
-                            {info.href ? (
-                              <a href={info.href} className="text-foreground hover:text-primary transition-colors font-medium break-all">{info.value}</a>
-                            ) : (
-                              <p className="text-foreground font-medium">{info.value}</p>
-                            )}
-                            {info.copyable && (
-                              <button
-                                onClick={() => handleCopy(info.value, info.label)}
-                                className="p-1 text-muted-foreground hover:text-primary transition-colors rounded"
-                                title={`Copy ${info.label}`}
-                                aria-label={`Copy ${info.label}`}
-                              >
-                                {copiedField === info.label ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                              </button>
-                            )}
-                          </div>
+                  <div className="space-y-5">
+                    {/* Location (City-level only for privacy) */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="flex items-start gap-4"
+                    >
+                      <div className="p-3 rounded-full bg-primary/10 shrink-0">
+                        <MapPin className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-muted-foreground font-medium">Location</p>
+                        <p className="text-foreground font-medium">{locationLabel}</p>
+                      </div>
+                    </motion.div>
+
+                    {/* Personal Email via interactive mailto button (avoids bot scraping) */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="flex items-start gap-4"
+                    >
+                      <div className="p-3 rounded-full bg-primary/10 shrink-0">
+                        <Mail className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-muted-foreground font-medium mb-1.5">Email</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={`mailto:${personalEmail}`}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 text-xs sm:text-sm font-semibold transition-colors"
+                          >
+                            <Mail className="w-3.5 h-3.5" /> Send Email
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(personalEmail, "Email")}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground border border-border text-xs font-medium transition-colors"
+                            title="Copy email address"
+                            aria-label="Copy email address"
+                          >
+                            {copiedField === "Email" ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                            {copiedField === "Email" ? "Copied" : "Copy"}
+                          </button>
                         </div>
-                      </motion.div>
-                    ))}
+                      </div>
+                    </motion.div>
+
+                    {/* WhatsApp behind interactive button — no raw phone exposed */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="flex items-start gap-4"
+                    >
+                      <div className="p-3 rounded-full bg-primary/10 shrink-0">
+                        <MessageSquare className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-muted-foreground font-medium mb-1.5">Direct Message</p>
+                        <a
+                          href="https://wa.me/919198709984?text=Hi%20Bhola,%20I%20reviewed%20your%20portfolio%20bhola-yadav.vercel.app%20and%20would%20like%20to%20discuss%20an%20opportunity!"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-muted/70 hover:bg-muted text-foreground border border-border text-xs sm:text-sm font-medium transition-colors"
+                        >
+                          Chat on WhatsApp <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </motion.div>
                   </div>
                   <div className="mt-8">
                     <h4 className="text-lg font-semibold mb-4 text-card-foreground">Connect With Me</h4>
@@ -111,8 +142,8 @@ export const Contact = () => {
                   <ContactForm />
                   <div className="mt-8 p-6 bg-muted/40 rounded-xl border border-border/40">
                     <h4 className="font-semibold mb-2 text-secondary">Current Status</h4>
-                    <p className="text-sm text-muted-foreground font-medium">🎓 {profile.status_text}</p>
-                    <p className="text-sm text-muted-foreground font-medium mt-1">💼 {profile.open_for}</p>
+                    <p className="text-sm text-muted-foreground font-medium">🎓 {profile.status_text || "Final-Year B.E. CSE, CMRIT Bengaluru"}</p>
+                    <p className="text-sm text-muted-foreground font-medium mt-1">💼 {profile.open_for || "Seeking SDE / Full-Stack & AI Developer roles in Bangalore & Remote"}</p>
                   </div>
                 </div>
               </div>
@@ -140,7 +171,7 @@ const ContactForm = () => {
       setName(""); setEmail(""); setMessage("");
     } catch (error: any) {
       console.error("Error sending message:", error);
-      toast.error("Message saved. You can also email bhola.dev58@gmail.com directly.");
+      toast.error("Could not send message right now. Please use the Send Email button.");
     } finally {
       setLoading(false);
     }

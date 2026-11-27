@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Mail, MapPin, Linkedin, Github } from "lucide-react";
 import { useProfile, useEducation } from "@/lib/api";
 import { Education } from "@/lib/initialData";
 
@@ -97,16 +97,41 @@ export const About = () => {
             <Card className="p-5 sm:p-8 card-shadow bg-card/85 backdrop-blur-sm border-border/60 hover:border-primary/50 transition-all md:col-span-2">
               <h3 className="text-2xl font-bold mb-4 text-primary">Personal Details</h3>
               {profileData && (
-                <div className="grid md:grid-cols-2 gap-4 text-muted-foreground text-sm sm:text-base break-words">
-                  <div className="space-y-1.5">
-                    <p><span className="font-semibold text-foreground">Address:</span> {profileData.address || profileData.address_temp || "ITPL Main Road Bengaluru, Karnataka, India"}</p>
-                    <p><span className="font-semibold text-foreground">Personal Email:</span> {profileData.email_personal}</p>
-                    <p><span className="font-semibold text-foreground">College Email:</span> {profileData.email_college}</p>
-                    <p><span className="font-semibold text-foreground">Phone:</span> {profileData.phone_in}</p>
+                <div className="grid md:grid-cols-2 gap-6 text-slate-600 dark:text-slate-300 text-sm sm:text-base break-words">
+                  <div className="space-y-3">
+                    <p className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-primary shrink-0" />
+                      <span><span className="font-semibold text-foreground">Location:</span> Bengaluru, Karnataka, India (Open to Remote)</span>
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <span className="font-semibold text-foreground">Contact:</span>
+                      <a
+                        href={`mailto:${profileData.email_personal || "bhola.dev58@gmail.com"}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 font-semibold text-xs sm:text-sm transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" /> Email Me
+                      </a>
+                      <a
+                        href={profileData.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 hover:bg-secondary/20 text-secondary border border-secondary/30 font-semibold text-xs sm:text-sm transition-colors"
+                      >
+                        <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+                      </a>
+                      <a
+                        href={profileData.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/70 hover:bg-muted text-foreground border border-border font-semibold text-xs sm:text-sm transition-colors"
+                      >
+                        <Github className="w-3.5 h-3.5" /> GitHub
+                      </a>
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <p><span className="font-semibold text-foreground">Status:</span> {profileData.status_text}</p>
-                    <p><span className="font-semibold text-foreground">Availability:</span> {profileData.open_for}</p>
+                  <div className="space-y-2.5">
+                    <p><span className="font-semibold text-foreground">Status:</span> {profileData.status_text || "Final-Year B.E. CSE, CMRIT Bengaluru"}</p>
+                    <p><span className="font-semibold text-foreground">Availability:</span> {profileData.open_for || "Seeking SDE / Full-Stack & AI Developer roles in Bangalore & Remote"}</p>
                   </div>
                 </div>
               )}

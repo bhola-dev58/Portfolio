@@ -83,8 +83,8 @@ export interface Education {
 export interface ProfileData {
   id?: string;
   email_personal: string;
-  email_college: string;
-  phone_in: string;
+  email_college?: string;
+  phone_in?: string;
   phone_np?: string;
   address?: string;
   address_temp?: string;
@@ -626,14 +626,10 @@ export const INITIAL_EDUCATION: Education[] = [
 export const INITIAL_PROFILE: ProfileData = {
   id: "profile-1",
   email_personal: "bhola.dev58@gmail.com",
-  email_college: "bhya23cs@cmrit.ac.in",
-  phone_in: "+91-9198709984",
-  address: "ITPL Main Road Bengaluru, Karnataka, India",
-  address_temp: "ITPL Main Road Bengaluru, Karnataka, India",
-  address_perm: "ITPL Main Road Bengaluru, Karnataka, India",
+  address: "Bengaluru, Karnataka, India (Open to Remote)",
   github: "https://github.com/bhola-dev58",
   linkedin: "https://linkedin.com/in/bhola-dev58",
   leetcode: "https://leetcode.com/u/bhola-dev58",
-  status_text: "Final-Year B.E. CS Student at CMRIT Bengaluru",
-  open_for: "Seeking SDE / Full-Stack & AI Developer Opportunities in Bangalore & Remote"
+  status_text: "Final-Year B.E. CSE, CMRIT Bengaluru",
+  open_for: "Seeking SDE / Full-Stack & AI Developer roles in Bangalore & Remote"
 };
