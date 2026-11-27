@@ -169,21 +169,6 @@ export const Certifications = ({ showAll = false }: { showAll?: boolean }) => {
               </Link>
             </div>
           )}
-
-          {!showAll && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.45 }}
-              className="mt-10 text-center"
-            >
-              <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-primary/70 shadow-sm hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] transition-all duration-300">
-                <h3 className="text-sm font-bold mb-1.5 text-primary">Hobbies & Interests</h3>
-                <p className="text-xs leading-snug text-muted-foreground font-medium">Chess • Traveling • Open Source</p>
-              </div>
-            </motion.div>
-          )}
         </motion.div>
       </div>
 

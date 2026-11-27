@@ -105,29 +105,6 @@ export const Skills = ({ showAll = false }: { showAll?: boolean }) => {
                         </Link>
                     </div>
                 )}
-
-                {/* LeetCode Profile Card */}
-                {!showAll && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.3 }}
-                        transition={{ duration: 0.45, delay: 0.2 }}
-                        className="mt-10 text-center"
-                    >
-                        <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-secondary/70 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(14,165,233,0.18)] transition-all duration-300">
-                            <h3 className="text-sm font-bold mb-1 text-secondary">Coding Platform</h3>
-                            <a
-                                href="https://leetcode.com/u/bhola-dev58"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-muted-foreground hover:text-primary transition-colors font-medium text-xs leading-snug inline-flex items-center gap-1.5"
-                            >
-                                LeetCode Profile: <span className="font-bold text-card-foreground hover:underline">bhola-dev58</span>
-                            </a>
-                        </div>
-                    </motion.div>
-                )}
             </div>
         </section>
     );
