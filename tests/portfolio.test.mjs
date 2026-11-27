@@ -111,6 +111,16 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
   });
 
   it("caps homepage section cards at 6 with dedicated See More routes", () => {
+    const home = readSrc("src/pages/Home.tsx");
+    for (const tag of [
+      "<Skills showAll={false} />",
+      "<Experience showAll={false} />",
+      "<Projects showAll={false} />",
+      "<Certifications showAll={false} />",
+    ]) {
+      assert.ok(home.includes(tag), `Home.tsx must explicitly pass showAll={false} to ${tag}`);
+    }
+
     for (const file of [
       "src/components/Certifications.tsx",
       "src/components/Projects.tsx",
@@ -119,6 +129,7 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     ]) {
       const src = readSrc(file);
       assert.ok(src.includes("MAX_VISIBLE = 6"), `${file} must define MAX_VISIBLE = 6`);
+      assert.ok(src.includes(".slice(0, MAX_VISIBLE)"), `${file} must slice cards to MAX_VISIBLE`);
       assert.ok(src.includes("See More"), `${file} must render a See More link when overflowing`);
     }
     assert.ok(fs.existsSync(path.join(ROOT, "src/pages/SectionCardsPage.tsx")));

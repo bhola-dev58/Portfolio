@@ -57,22 +57,22 @@ const Home = () => {
                 
                 {/* 3. SKILLS SECTION */}
                 <div id="skills" className="scroll-mt-16">
-                    <Skills />
+                    <Skills showAll={false} />
                 </div>
                 
                 {/* 4. EXPERIENCE SECTION */}
                 <div id="experience" className="scroll-mt-16">
-                    <Experience />
+                    <Experience showAll={false} />
                 </div>
                 
                 {/* 5. PROJECTS SECTION */}
                 <div id="projects" className="scroll-mt-16">
-                    <Projects />
+                    <Projects showAll={false} />
                 </div>
                 
                 {/* 6. CERTIFICATIONS SECTION */}
                 <div id="certifications" className="scroll-mt-16">
-                    <Certifications />
+                    <Certifications showAll={false} />
                 </div>
                 
                 {/* 7. CONTACT SECTION */}
