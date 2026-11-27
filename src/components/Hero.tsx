@@ -184,13 +184,9 @@ export const Hero = () => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.65 }}
-              className="grid grid-cols-3 items-stretch gap-2 sm:gap-3 max-w-lg mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3 rounded-2xl bg-background/40 dark:bg-slate-900/50 backdrop-blur-xl border border-border/60 dark:border-white/10 shadow-lg"
+              className="grid grid-cols-2 items-stretch gap-2 sm:gap-3 max-w-md mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3 rounded-2xl bg-background/40 dark:bg-slate-900/50 backdrop-blur-xl border border-border/60 dark:border-white/10 shadow-lg"
             >
-              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-primary/15 transition-colors h-full">
-                <p className="text-sm sm:text-base md:text-lg font-bold text-primary leading-tight">1 Merged PR</p>
-                <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">Open Source · CCExtractor</p>
-              </div>
-              <div className="border-x border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/15 transition-colors h-full">
+              <div className="border-r border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/15 transition-colors h-full">
                 <p className="text-sm sm:text-base md:text-lg font-bold text-secondary leading-tight">200+</p>
                 <p className="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
               </div>
