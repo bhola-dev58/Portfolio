@@ -1,9 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Globe, X, Eye, ArrowRight, FileText } from "lucide-react";
+import { ExternalLink, Globe, X, FileText, Clock } from "lucide-react";
 import { useProjects } from "@/lib/api";
 import { Project } from "@/lib/initialData";
 
@@ -11,16 +10,6 @@ import { Project } from "@/lib/initialData";
 const heading = {
     hidden: { opacity: 0, y: -30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
-
-const fromLeft = {
-    hidden: { opacity: 0, x: -70 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: 'easeOut' } },
-};
-
-const fromRight = {
-    hidden: { opacity: 0, x: 70 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: 'easeOut' } },
 };
 
 const CATEGORIES = ["All", "Full Stack", "AI / ML", "Java", "Python"];
@@ -76,7 +65,7 @@ export const Projects = () => {
 
                 {/* Responsive Grid Layout */}
                 <div className="max-w-6xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredProjects.map((project, index) => (
                             <motion.div
                                 key={project.id}
@@ -184,118 +173,82 @@ export const Projects = () => {
 
 /* ── Project card ─────────────────────────────────────────────────────────── */
 const ProjectCard = ({ project, onOpenModal }: { project: Project; onOpenModal: () => void }) => {
-    // Only display the concise summary on the card
     const summary = project.shortDescription || project.description;
-
     const tags = project.tags || project.technologies || [];
-    const MAX_TAGS = 4;
+    const MAX_TAGS = 3;
     const visibleTags = tags.slice(0, MAX_TAGS);
     const remainingTagsCount = tags.length - MAX_TAGS;
+    const roleLabel = project.role || project.projectType || project.status || "Featured Build";
+    const categoryLabel = project.category || "Project";
 
     return (
-        <motion.div
-            whileHover={{ scale: 1.015, y: -4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="h-full flex flex-col"
+        <button
+            type="button"
+            onClick={onOpenModal}
+            className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/90 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-            <Card className="p-5 sm:p-6 h-full bg-card/90 backdrop-blur-md border border-border/80 hover:border-primary/70 shadow-lg hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 group flex flex-col justify-between rounded-2xl">
-                <div className="flex-1 flex flex-col">
-                    {/* Header: Period & Quick View */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-xs font-semibold">
-                                {project.period}
-                            </span>
-                            {project.category && (
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold border border-primary/20">
-                                    {project.category}
-                                </span>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={onOpenModal}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0"
-                            title="Quick view full details"
-                        >
-                            <Eye className="w-3.5 h-3.5" /> Quick View
-                        </button>
-                    </div>
+            <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-gradient-to-br from-primary/20 to-secondary/20">
+                {project.image && (
+                    <img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                )}
+            </div>
 
-                    {/* Title */}
-                    <h3 className="text-lg md:text-xl font-bold text-card-foreground group-hover:text-primary transition-colors mb-2.5 break-words leading-snug">
+            <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                <div className="flex min-h-[2.5rem] items-center">
+                    <h3 className="line-clamp-2 w-full text-sm font-bold text-card-foreground transition-colors group-hover:text-primary">
                         {project.title}
                     </h3>
+                </div>
 
-                    {/* Short Summary Only */}
-                    <p className="text-sm text-muted-foreground leading-relaxed break-words mb-4">
+                <div className="mt-0.5 flex min-h-[2.25rem] items-center">
+                    <p className="line-clamp-2 w-full text-xs leading-snug text-muted-foreground">
                         {summary}
                     </p>
                 </div>
 
-                {/* Footer: Tags & Action Links */}
-                <div className="pt-3 border-t border-border/50 space-y-3 mt-auto">
-                    {tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                            {visibleTags.map((tag, i) => (
-                                <Badge
-                                    key={i}
-                                    variant="outline"
-                                    className="border-primary/40 text-primary text-[11px] px-2 py-0.5 hover:bg-primary/10 transition-colors"
-                                >
-                                    {tag}
-                                </Badge>
-                            ))}
-                            {remainingTagsCount > 0 && (
-                                <Badge
-                                    variant="secondary"
-                                    className="text-[10px] px-1.5 py-0.5 text-muted-foreground"
-                                    title={tags.slice(MAX_TAGS).join(", ")}
-                                >
-                                    +{remainingTagsCount}
-                                </Badge>
-                            )}
-                        </div>
+                <div className="mt-1.5 flex min-h-[1.375rem] flex-wrap items-center gap-1.5">
+                    {visibleTags.map((tag, i) => (
+                        <span
+                            key={i}
+                            className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
+                        >
+                            {tag}
+                        </span>
+                    ))}
+                    {remainingTagsCount > 0 && (
+                        <span
+                            className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                            title={tags.slice(MAX_TAGS).join(", ")}
+                        >
+                            +{remainingTagsCount}
+                        </span>
                     )}
+                </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium pt-1">
-                        <div className="flex items-center gap-3">
-                            {project.github_url && (
-                                <a
-                                    href={project.github_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors"
-                                    title="View Source Code"
-                                >
-                                    <ExternalLink className="w-3.5 h-3.5" /> GitHub
-                                </a>
-                            )}
-                            {project.deployed_url && (
-                                <a
-                                    href={project.deployed_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-secondary transition-colors"
-                                    title="Visit Live Application"
-                                >
-                                    <Globe className="w-3.5 h-3.5" /> Live Demo
-                                </a>
-                            )}
-                        </div>
+                <div className="mb-1 mt-1.5 flex min-h-[1rem] items-center">
+                    <p className="w-full truncate text-[11px] text-muted-foreground/80">
+                        {roleLabel}
+                    </p>
+                </div>
 
-                        {project.slug && (
-                            <Link
-                                to={`/my-work/${project.slug}`}
-                                className="inline-flex items-center gap-1 text-primary hover:text-primary/80 font-semibold hover:underline ml-auto"
-                            >
-                                <span>Case Study</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
-                            </Link>
-                        )}
+                <div className="mt-auto border-t border-border/60 pt-2.5">
+                    <div className="flex min-h-[1.25rem] items-center justify-between gap-2">
+                        <span className="inline-flex items-center rounded-full border border-secondary/30 bg-secondary/15 px-2 py-0.5 text-[10px] font-semibold text-secondary">
+                            {categoryLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                            <Clock className="h-3 w-3 shrink-0 text-secondary" />
+                            <span>{project.period}</span>
+                        </span>
                     </div>
                 </div>
-            </Card>
-        </motion.div>
+            </div>
+        </button>
     );
 };

@@ -16,6 +16,14 @@ import mlPythonThumb from "@/assets/certificates/previews/ml-python.jpg";
 import fullstackThumb from "@/assets/certificates/previews/fullstack-mastery.jpg";
 import javaThumb from "@/assets/certificates/previews/programming-java.jpg";
 
+// Project Cover Assets (bundled by Vite)
+import brainTumorXaiImg from "@/assets/projects/brain-tumor-xai.jpg";
+import trustmossImg from "@/assets/projects/trustmoss.jpg";
+import smartCoachLmsImg from "@/assets/projects/smart-coach-lms.jpg";
+import developerPortfolioImg from "@/assets/projects/developer-portfolio.jpg";
+import caremateAiImg from "@/assets/projects/caremate-ai.jpg";
+import jlivechatsImg from "@/assets/projects/jlivechats.jpg";
+
 export interface Project {
   id: string;
   title: string;
@@ -196,7 +204,7 @@ export const brainTumorXaiProject: Project = {
   github_url: "https://github.com/bhola-dev58/brain-xai-ensemble",
   doc_url: "https://www.kaggle.com/code/bholadev58/braintumor-98pct-ensemble-training",
   deployed_url: "https://brain-tumor-xai-jf4z.onrender.com/",
-  image: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=800&auto=format&fit=crop&q=80"
+  image: brainTumorXaiImg
 };
 
 export const trustMossProject: Project = {
@@ -297,7 +305,7 @@ export const trustMossProject: Project = {
   github_url: "https://github.com/bhola-dev58/TrustMoss",
   deployed_url: "https://trustmoss.vercel.app",
   doc_url: "https://github.com/bhola-dev58/TrustMoss#readme",
-  image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&auto=format&fit=crop&q=80"
+  image: trustmossImg
 };
 
 export const INITIAL_PROJECTS: Project[] = [
@@ -347,7 +355,7 @@ export const INITIAL_PROJECTS: Project[] = [
     learnings: "Core takeaways and domain expertise gained:\n\n• Production financial transaction security, HMAC cryptographic signature verification, and idempotent webhook architecture.\n• Full-stack Next.js App Router patterns, server-side data fetching, and client hydration boundaries.\n• High-concurrency database locking, atomic updates, and compound indexing strategies in MongoDB.\n• Educational platform domain modeling, student lifecycle tracking, and third-party media API integrations.",
     github_url: "https://github.com/bhola-dev58/smart-coach-lms",
     deployed_url: "https://gradify.academy/",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80"
+    image: smartCoachLmsImg
   },
   {
     id: "proj-2",
@@ -387,7 +395,7 @@ export const INITIAL_PROJECTS: Project[] = [
     learnings: "Core takeaways and skills acquired:\n\n• LLM prompt engineering, temperature calibration, and medical disclaimer guardrails.\n• Python speech recognition pipelines and reactive Streamlit state orchestration.",
     github_url: "https://github.com/bhola-dev58/CareMate-AI",
     deployed_url: undefined,
-    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80"
+    image: caremateAiImg
   },
   {
     id: "proj-3",
@@ -427,7 +435,7 @@ export const INITIAL_PROJECTS: Project[] = [
     learnings: "Core takeaways and skills acquired:\n\n• Low-level TCP/IP socket programming, network streams, and packet framing.\n• Java concurrency, thread pools, and thread synchronization patterns.\n• Cloud VM server deployment and network security groups.",
     github_url: "https://github.com/bhola-dev58/JLiveChats",
     deployed_url: undefined,
-    image: "https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=800&auto=format&fit=crop&q=80"
+    image: jlivechatsImg
   },
   {
     id: "proj-portfolio",
@@ -471,7 +479,7 @@ export const INITIAL_PROJECTS: Project[] = [
     learnings: "Core takeaways and domain expertise gained:\n\n• Advanced Three.js particle dynamics and GPU-bound browser performance optimization.\n• Headless CMS architecture, JWT auth security, and RESTful resource modeling.\n• Production state management and cache synchronization with TanStack React Query.",
     github_url: "https://github.com/bhola-dev58/Portfolio",
     deployed_url: "https://bhola-yadav.vercel.app/",
-    image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&auto=format&fit=crop&q=80"
+    image: developerPortfolioImg
   }
 ];
 

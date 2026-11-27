@@ -214,6 +214,25 @@ export const messages = {
 };
 
 // ============ REACT QUERY HOOKS WITH INSTANT STATIC FALLBACKS ============
+function hydrateProjectAssets(project: Project): Project {
+    const matched = INITIAL_PROJECTS.find(
+        (init) =>
+            (project.slug && init.slug === project.slug) ||
+            (project.id && init.id === project.id)
+    );
+    const hasPlaceholderImage =
+        !project.image || project.image.includes('images.unsplash.com');
+
+    if (matched && hasPlaceholderImage && matched.image) {
+        return {
+            ...project,
+            image: matched.image,
+        };
+    }
+
+    return project;
+}
+
 export function useProjects() {
     return useQuery<Project[]>({
         queryKey: ['projects'],
@@ -222,7 +241,7 @@ export function useProjects() {
             if (error || !data || !Array.isArray(data) || data.length === 0) {
                 return INITIAL_PROJECTS;
             }
-            return data as Project[];
+            return (data as Project[]).map(hydrateProjectAssets);
         },
         initialData: INITIAL_PROJECTS,
         staleTime: 1000 * 60 * 10,
@@ -240,7 +259,7 @@ export function useProjectBySlug(slug?: string) {
                 const found = INITIAL_PROJECTS.find(p => p.slug === slug || p.id === slug);
                 return found || null;
             }
-            return data as Project;
+            return hydrateProjectAssets(data as Project);
         },
         enabled: Boolean(slug),
         staleTime: 1000 * 60 * 5,
@@ -255,7 +274,7 @@ export function useAdminProjects() {
             if (error || !data || !Array.isArray(data)) {
                 return INITIAL_PROJECTS;
             }
-            return data as Project[];
+            return (data as Project[]).map(hydrateProjectAssets);
         },
     });
 }
