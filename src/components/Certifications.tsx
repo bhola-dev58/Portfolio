@@ -1,7 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { useEffect, useState } from "react";
 import { Award, ExternalLink, X, Eye, FileText } from "lucide-react";
 import { useCertifications } from "@/lib/api";
 import { Certification } from "@/lib/initialData";
@@ -15,8 +13,6 @@ interface PreviewCertState {
 }
 
 export const Certifications = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.05 });
   const { data: certifications = [] } = useCertifications();
   const [previewCert, setPreviewCert] = useState<PreviewCertState | null>(null);
 
@@ -37,16 +33,17 @@ export const Certifications = () => {
 
   return (
     <section id="certifications" className="py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <div className="container px-0 mx-auto" ref={ref}>
+      <div className="container px-0 mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">
             Certifications & <span className="text-gradient">Achievements</span>
           </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {certifications.length === 0 ? (
               <p className="col-span-full text-center text-muted-foreground">No certifications found.</p>
             ) : (
@@ -54,16 +51,19 @@ export const Certifications = () => {
                 const cardKey = cert.id || (cert as Certification & { _id?: string })._id || `cert-${index}`;
                 const externalHref = cert.verifyUrl || (cert.url && cert.url !== "#" ? cert.url : undefined);
                 const cardThumbnail = cert.thumbnail || (isImageAsset(cert.url) ? cert.url : undefined);
+                const formatBadge = isPdfAsset(cert.url) ? "PDF Certificate" : isImageAsset(cert.url) ? "Certificate" : "Credential";
 
                 return (
                   <motion.div
                     key={cardKey}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
-                    whileHover={{ scale: 1.03, y: -4 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
+                    transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.35) }}
+                    className="h-full"
                   >
-                    <Card
+                    <button
+                      type="button"
                       onClick={() =>
                         setPreviewCert({
                           title: cert.name,
@@ -73,68 +73,67 @@ export const Certifications = () => {
                           verifyUrl: cert.verifyUrl,
                         })
                       }
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setPreviewCert({
-                            title: cert.name,
-                            issuer: cert.issuer,
-                            url: cert.url,
-                            thumbnail: cert.thumbnail,
-                            verifyUrl: cert.verifyUrl,
-                          });
-                        }
-                      }}
-                      className="overflow-hidden card-shadow bg-card/90 backdrop-blur-sm border-2 border-border hover:border-secondary/80 hover:shadow-secondary/25 hover:shadow-2xl transition-all duration-300 h-full group cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/90 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-secondary/70 hover:shadow-[0_8px_30px_rgba(14,165,233,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                      {/* Inline Default Certificate Visual Thumbnail */}
-                      {cardThumbnail && (
-                        <div className="relative w-full h-48 bg-white dark:bg-slate-950/90 border-b border-border/60 overflow-hidden p-2 flex items-center justify-center">
+                      {/* Certificate Preview Cover (matches ProjectCard aspect-[16/10]) */}
+                      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-slate-100/80 dark:bg-slate-950/85 border-b border-border/60 flex items-center justify-center">
+                        {cardThumbnail ? (
                           <img
                             src={cardThumbnail}
                             alt={`${cert.name} preview`}
                             loading="lazy"
-                            className="w-full h-full object-contain rounded group-hover:scale-105 transition-transform duration-300"
+                            decoding="async"
+                            className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
                           />
-                        </div>
-                      )}
+                        ) : (
+                          <Award className="h-10 w-10 text-secondary/70 transition-transform duration-300 group-hover:scale-110" />
+                        )}
+                      </div>
 
-                      <div className="p-5 flex-1 flex flex-col justify-between">
-                        <div className="flex items-start gap-3.5">
-                          <div className="p-2.5 rounded-full bg-secondary/10 group-hover:bg-secondary/20 transition-all shrink-0">
-                            <Award className="w-5 h-5 text-secondary" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1 group-hover:text-secondary transition-colors break-words">
-                              {cert.name}
-                            </h3>
-                            <p className="text-sm text-muted-foreground mb-3">{cert.issuer}</p>
-                          </div>
+                      {/* Card Body (matches ProjectCard text scale & spacing) */}
+                      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                        <div className="flex min-h-[2.5rem] items-center">
+                          <h3 className="line-clamp-2 w-full text-sm font-bold text-card-foreground transition-colors group-hover:text-secondary">
+                            {cert.name}
+                          </h3>
                         </div>
 
-                        <div className="flex items-center justify-between pt-3 border-t border-border/50 text-xs font-semibold text-secondary">
-                          <span className="inline-flex items-center gap-1 group-hover:underline">
-                            <Eye className="w-3.5 h-3.5" /> Preview Certificate
+                        <div className="mt-0.5 flex min-h-[1.25rem] items-center">
+                          <p className="line-clamp-1 w-full text-xs leading-snug text-muted-foreground">
+                            {cert.issuer}
+                          </p>
+                        </div>
+
+                        <div className="mt-2 flex min-h-[1.375rem] flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-secondary/30 bg-secondary/10 px-2 py-0.5 text-[10px] font-medium text-secondary">
+                            <Award className="h-2.5 w-2.5 shrink-0" />
+                            <span>{formatBadge}</span>
                           </span>
-                          {cert.verifyUrl ? (
-                            <a
-                              href={cert.verifyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-amber-500 hover:text-amber-400 hover:underline"
-                              title="Verify credential"
-                            >
-                              Verify <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          ) : externalHref ? (
-                            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-secondary transition-colors" />
-                          ) : null}
+                          {cert.verifyUrl && (
+                            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-auto border-t border-border/60 pt-2.5">
+                          <div className="flex min-h-[1.25rem] items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary group-hover:underline">
+                              <Eye className="h-3 w-3 shrink-0" />
+                              <span>Preview Certificate</span>
+                            </span>
+                            {cert.verifyUrl ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
+                                <span>Verify</span>
+                                <ExternalLink className="h-3 w-3 shrink-0" />
+                              </span>
+                            ) : externalHref ? (
+                              <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground transition-colors group-hover:text-secondary" />
+                            ) : null}
+                          </div>
                         </div>
                       </div>
-                    </Card>
+                    </button>
                   </motion.div>
                 );
               })
@@ -143,7 +142,8 @@ export const Certifications = () => {
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
             whileHover={{ scale: 1.03, y: -3 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             className="mt-12 text-center"
