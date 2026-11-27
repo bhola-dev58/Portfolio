@@ -168,7 +168,7 @@ export const Hero = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
-              Full Stack & AI Software Engineer
+              Full Stack Developer | Generative AI
             </motion.p>
 
             <motion.p
@@ -177,7 +177,7 @@ export const Hero = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              I build full-stack web apps and real-time AI agents with <span className="text-foreground font-semibold">React, Node.js, Python, FastAPI, and AWS</span>.
+              I build full-stack web apps, REST APIs and AI-powered solutions with <span className="text-foreground font-semibold">React, Next.js, Node.js, Java, Python, Docker and AWS</span>.
             </motion.p>
 
             {/* Impact-Driven Stats Bar — Uniform Equal-Height Alignment */}
@@ -188,11 +188,11 @@ export const Hero = () => {
               className="grid grid-cols-3 items-stretch gap-2 sm:gap-3 max-w-lg mx-auto lg:mx-0 mb-8 p-2.5 sm:p-3 rounded-2xl bg-background/40 dark:bg-slate-900/50 backdrop-blur-xl border border-border/60 dark:border-white/10 shadow-lg"
             >
               <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-primary/10 transition-colors h-full">
-                <p className="text-xs sm:text-base md:text-lg font-bold text-primary leading-tight">6+ Production Apps</p>
-                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Web & AI Systems</p>
+                <p className="text-sm sm:text-base md:text-lg font-bold text-primary leading-tight">4</p>
+                <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">Full-Stack & AI Projects</p>
               </div>
               <div className="border-x border-border/50 flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-secondary/10 transition-colors h-full">
-                <p className="text-xs sm:text-base md:text-lg font-bold text-secondary leading-tight">180+</p>
+                <p className="text-sm sm:text-base md:text-lg font-bold text-secondary leading-tight">200+</p>
                 <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium leading-tight mt-1">LeetCode Solved</p>
               </div>
               <div className="flex flex-col items-center justify-center text-center p-2 sm:p-2.5 rounded-xl hover:bg-amber-500/10 transition-colors h-full">
@@ -373,20 +373,6 @@ export const Hero = () => {
           </motion.div>
         </div>
       </div>
-
-      <motion.div
-        className="hidden md:block absolute bottom-4 left-1/2 -translate-x-1/2"
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      >
-        <div className="w-6 h-10 border-2 border-primary/70 rounded-full flex justify-center">
-          <motion.div
-            className="w-1.5 h-3 bg-primary rounded-full mt-2"
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          />
-        </div>
-      </motion.div>
 
       {/* Resume In-Page Browser PDF Viewer Modal */}
       <Dialog open={isResumeOpen} onOpenChange={setIsResumeOpen}>
