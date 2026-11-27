@@ -290,6 +290,42 @@ export function useSkills() {
     });
 }
 
+function hydrateCertificationAssets(cert: Certification): Certification {
+    const normalize = (val: string) => val.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const n = normalize(cert.name || '');
+
+    const matched = INITIAL_CERTIFICATIONS.find((init) => {
+        const initN = normalize(init.name);
+        if (initN === n) return true;
+        if (n.includes('aws') && initN.includes('aws')) return true;
+        if (n.includes('react') && initN.includes('react')) return true;
+        if (n.includes('javascript') && initN.includes('javascript')) return true;
+        if (n.includes('fullstackwebdevelopment') && initN.includes('fullstackwebdevelopment')) return true;
+        if (n.includes('programming') && n.includes('java') && initN.includes('java')) return true;
+        if (n.includes('linux') && initN.includes('linux')) return true;
+        if (n.includes('techsaksham') && initN.includes('techsaksham')) return true;
+        if (n.includes('machinelearning') && initN.includes('machinelearning')) return true;
+        if (n.includes('azure') && initN.includes('azure')) return true;
+        if (n.includes('flipkart') && initN.includes('flipkart')) return true;
+        return false;
+    });
+
+    const isPlaceholderUrl = !cert.url || cert.url === '#' || cert.url.includes('verify.onwingspan.com');
+
+    if (matched) {
+        return {
+            ...cert,
+            url: isPlaceholderUrl ? matched.url : cert.url,
+            verifyUrl:
+                cert.verifyUrl ||
+                matched.verifyUrl ||
+                (cert.url?.includes('verify.onwingspan.com') ? cert.url : undefined),
+        };
+    }
+
+    return cert;
+}
+
 export function useCertifications() {
     return useQuery<Certification[]>({
         queryKey: ['certifications'],
@@ -298,7 +334,7 @@ export function useCertifications() {
             if (error || !data || !Array.isArray(data) || data.length === 0) {
                 return INITIAL_CERTIFICATIONS;
             }
-            return data as Certification[];
+            return (data as Certification[]).map(hydrateCertificationAssets);
         },
         initialData: INITIAL_CERTIFICATIONS,
         staleTime: 1000 * 60 * 10,
