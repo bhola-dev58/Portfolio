@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Briefcase, Award, ExternalLink, X, Eye } from "lucide-react";
+import { Briefcase, Award, ExternalLink, X, Eye, Clock } from "lucide-react";
 import { useExperiences } from "@/lib/api";
 import { Experience as ExperienceType } from "@/lib/initialData";
 
@@ -15,7 +14,7 @@ export const Experience = () => {
     const [previewCert, setPreviewCert] = useState<{ title: string; company: string; url: string } | null>(null);
 
     return (
-        <section id="experience" className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 flex items-center justify-center min-h-[70vh]">
+        <section id="experience" className="py-16 md:py-20 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
             <div className="container px-0 mx-auto">
 
                 {/* Heading */}
@@ -24,62 +23,70 @@ export const Experience = () => {
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true, amount: 0.3 }}
-                    className="text-4xl md:text-5xl font-bold mb-16 text-center"
+                    className="text-4xl md:text-5xl font-bold mb-12 text-center"
                 >
                     Internship <span className="text-gradient">Experience</span>
                 </motion.h2>
 
-                {/* 2-Column Responsive Grid Layout */}
+                {/* Responsive Grid Layout (matches Projects & Certifications compact cards) */}
                 <div className="max-w-6xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {experiences.map((exp: ExperienceType, index: number) => (
                             <motion.div
                                 key={exp.id}
-                                initial={{ opacity: 0, y: 30 }}
+                                initial={{ opacity: 0, y: 24 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, amount: 0.15 }}
-                                transition={{ duration: 0.5, delay: index * 0.1 }}
-                                whileHover={{ scale: 1.03, y: -5 }}
+                                transition={{ duration: 0.45, delay: index * 0.08 }}
+                                className="h-full"
                             >
-                                <Card className="p-6 md:p-8 h-full bg-card/90 backdrop-blur-md border-2 border-border hover:border-primary/80 shadow-xl hover:shadow-primary/25 hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-all shrink-0">
+                                <div className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-4 sm:p-5 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)]">
+                                    <div className="flex-1 flex flex-col">
+                                        <div className="flex items-center justify-between gap-2 mb-3">
+                                            <div className="p-2 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0">
                                                 {exp.type === "Internship"
-                                                    ? <Briefcase className="w-6 h-6 text-primary" />
-                                                    : <Award className="w-6 h-6 text-secondary" />}
+                                                    ? <Briefcase className="w-4 h-4 text-primary" />
+                                                    : <Award className="w-4 h-4 text-secondary" />}
                                             </div>
-                                            <div className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                                                {exp.period}
-                                            </div>
+                                            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+                                                <Clock className="w-2.5 h-2.5 shrink-0" />
+                                                <span>{exp.period}</span>
+                                            </span>
                                         </div>
 
-                                        <h3 className="text-xl md:text-2xl font-bold text-card-foreground mb-1 break-words group-hover:text-primary transition-colors">
+                                        <h3 className="text-sm sm:text-base font-bold text-card-foreground mb-0.5 leading-snug break-words group-hover:text-primary transition-colors">
                                             {exp.title}
                                         </h3>
-                                        <p className="text-sm md:text-base text-secondary font-semibold mb-4">{exp.company_name}</p>
+                                        <p className="text-xs text-secondary font-semibold mb-3 break-words">
+                                            {exp.company_name}
+                                        </p>
 
-                                        <ul className="space-y-3 mb-6">
+                                        <ul className="space-y-2 mb-4">
                                             {exp.description.map((item, i) => (
-                                                <li key={i} className="text-sm md:text-base text-muted-foreground flex items-start leading-relaxed">
-                                                    <span className="text-primary mr-2 shrink-0 font-bold">▸</span>
+                                                <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5 leading-relaxed">
+                                                    <span className="text-primary shrink-0 font-bold leading-relaxed">▸</span>
                                                     <span className="break-words">{item}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
 
-                                    {exp.internship_url && (
-                                        <div className="pt-4 border-t border-border/60">
+                                    <div className="mt-auto border-t border-border/60 pt-2.5 flex min-h-[1.25rem] items-center justify-between gap-2">
+                                        <span className="inline-flex items-center rounded-full border border-secondary/30 bg-secondary/10 px-2 py-0.5 text-[10px] font-medium text-secondary">
+                                            {exp.type || "Experience"}
+                                        </span>
+                                        {exp.internship_url && (
                                             <button
+                                                type="button"
                                                 onClick={() => setPreviewCert({ title: exp.title, company: exp.company_name, url: exp.internship_url! })}
-                                                className="inline-flex items-center text-sm font-semibold text-primary hover:underline gap-1.5 cursor-pointer"
+                                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                                             >
-                                                <Eye className="w-4 h-4" /> Preview Certificate / Letter <Award className="w-4 h-4 ml-1" />
+                                                <Eye className="w-3 h-3 shrink-0" />
+                                                <span>Preview Certificate / Letter</span>
                                             </button>
-                                        </div>
-                                    )}
-                                </Card>
+                                        )}
+                                    </div>
+                                </div>
                             </motion.div>
                         ))}
                     </div>
