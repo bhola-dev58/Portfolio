@@ -35,8 +35,8 @@ export const Skills = () => {
                     Technical <span className="text-gradient">Skills</span>
                 </motion.h2>
 
-                {/* 2x2 Grid Layout for Recruiter Scanning */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
+                {/* Compact 3-Column Grid Layout */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
                     {skillCategories.map((skillCat: SkillCategory) => (
                         <motion.div
                             key={skillCat.id || skillCat._id || skillCat.category}
@@ -44,13 +44,11 @@ export const Skills = () => {
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true, amount: 0.2 }}
-                            whileHover={{ scale: 1.02, y: -4 }}
-                            transition={{ type: "spring", stiffness: 250, damping: 22 }}
-                            className="bg-card/90 backdrop-blur-md p-6 md:p-8 rounded-2xl border-2 border-border hover:border-primary/80 shadow-xl hover:shadow-primary/20 hover:shadow-2xl cursor-default transition-all duration-300 flex flex-col items-center text-center"
+                            className="bg-card/90 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-border/80 hover:border-primary/70 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] cursor-default transition-all duration-300 flex flex-col items-center text-center"
                         >
                             <div className="w-full">
-                                <h3 className="text-xl font-bold mb-5 text-primary flex items-center justify-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-primary" />
+                                <h3 className="text-sm sm:text-base font-bold mb-3 text-primary flex items-center justify-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                                     {skillCat.category}
                                 </h3>
 
@@ -59,13 +57,13 @@ export const Skills = () => {
                                     initial="hidden"
                                     whileInView="visible"
                                     viewport={{ once: true, amount: 0.1 }}
-                                    className="flex flex-wrap justify-center gap-2.5"
+                                    className="flex flex-wrap justify-center gap-1.5"
                                 >
                                     {(Array.isArray(skillCat.items) ? skillCat.items : []).map((skill: string, idx: number) => (
                                         <motion.div key={`${skillCat.id || skillCat._id || skillCat.category}-${skill}-${idx}`} variants={badge}>
                                             <Badge
                                                 variant="secondary"
-                                                className="px-3.5 py-1.5 text-xs md:text-sm bg-secondary/15 text-foreground hover:bg-primary/15 hover:text-primary border border-secondary/40 hover:border-primary/50 transition-all duration-200 cursor-default font-medium"
+                                                className="rounded-full px-2.5 py-0.5 text-[11px] bg-secondary/10 text-card-foreground hover:bg-primary/15 hover:text-primary border border-secondary/30 hover:border-primary/50 transition-colors duration-200 cursor-default font-medium"
                                             >
                                                 {skill}
                                             </Badge>
@@ -79,21 +77,21 @@ export const Skills = () => {
 
                 {/* LeetCode Profile Card */}
                 <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.6, delay: 0.3 }}
+                    transition={{ duration: 0.45, delay: 0.2 }}
                     className="mt-10 text-center"
                 >
-                    <div className="inline-block bg-card/90 backdrop-blur-md p-5 px-8 rounded-2xl border-2 border-border hover:border-secondary/80 shadow-xl hover:shadow-secondary/20 transition-all">
-                        <h3 className="text-sm uppercase tracking-wider font-bold mb-1 text-secondary">Coding Platform</h3>
+                    <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-secondary/70 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(14,165,233,0.18)] transition-all duration-300">
+                        <h3 className="text-sm font-bold mb-1 text-secondary">Coding Platform</h3>
                         <a
                             href="https://leetcode.com/u/bhola-dev58"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-primary transition-colors font-medium text-sm md:text-base inline-flex items-center gap-1.5"
+                            className="text-muted-foreground hover:text-primary transition-colors font-medium text-xs leading-snug inline-flex items-center gap-1.5"
                         >
-                            LeetCode Profile: <span className="font-bold text-foreground hover:underline">bhola-dev58</span>
+                            LeetCode Profile: <span className="font-bold text-card-foreground hover:underline">bhola-dev58</span>
                         </a>
                     </div>
                 </motion.div>
