@@ -14,6 +14,7 @@ const Home = lazy(() => import("./pages/Home"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const InternshipPage = lazy(() => import("./pages/InternshipPage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const SectionCardsPage = lazy(() => import("./pages/SectionCardsPage"));
 const MyWorkPage = lazy(() => import("./pages/MyWorkPage"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
@@ -46,7 +47,11 @@ const App = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/internship" element={<InternshipPage />} />
+                <Route path="/experience/all" element={<SectionCardsPage section="experience" />} />
                 <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/projects/all" element={<SectionCardsPage section="projects" />} />
+                <Route path="/skills/all" element={<SectionCardsPage section="skills" />} />
+                <Route path="/certifications" element={<SectionCardsPage section="certifications" />} />
                 <Route path="/my-work" element={<MyWorkPage />} />
                 <Route path="/my-work/:slug" element={<ProjectDetailPage />} />
                 <Route path="/contact" element={<ContactPage />} />

@@ -1,8 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Award, ExternalLink, X, Eye, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Award, ExternalLink, X, Eye, FileText, ArrowLeft, ArrowRight } from "lucide-react";
 import { useCertifications } from "@/lib/api";
 import { Certification } from "@/lib/initialData";
+
+const MAX_VISIBLE = 6;
 
 interface PreviewCertState {
   title: string;
@@ -12,9 +15,11 @@ interface PreviewCertState {
   verifyUrl?: string;
 }
 
-export const Certifications = () => {
+export const Certifications = ({ showAll = false }: { showAll?: boolean }) => {
   const { data: certifications = [] } = useCertifications();
   const [previewCert, setPreviewCert] = useState<PreviewCertState | null>(null);
+  const visibleCertifications = showAll ? certifications : certifications.slice(0, MAX_VISIBLE);
+  const hasMore = !showAll && certifications.length > MAX_VISIBLE;
 
   useEffect(() => {
     if (!previewCert) return;
@@ -40,14 +45,27 @@ export const Certifications = () => {
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
         >
+          {showAll && (
+            <div className="max-w-6xl mx-auto mb-6">
+              <Link
+                to="/"
+                state={{ scrollTo: "certifications" }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-secondary transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Home</span>
+              </Link>
+            </div>
+          )}
+
           <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">
             Certifications & <span className="text-gradient">Achievements</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {certifications.length === 0 ? (
+            {visibleCertifications.length === 0 ? (
               <p className="col-span-full text-center text-muted-foreground">No certifications found.</p>
             ) : (
-              certifications.map((cert: Certification, index: number) => {
+              visibleCertifications.map((cert: Certification, index: number) => {
                 const cardKey = cert.id || (cert as Certification & { _id?: string })._id || `cert-${index}`;
                 const externalHref = cert.verifyUrl || (cert.url && cert.url !== "#" ? cert.url : undefined);
                 const cardThumbnail = cert.thumbnail || (isImageAsset(cert.url) ? cert.url : undefined);
@@ -140,18 +158,32 @@ export const Certifications = () => {
             )}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.45 }}
-            className="mt-10 text-center"
-          >
-            <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-primary/70 shadow-sm hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] transition-all duration-300">
-              <h3 className="text-sm font-bold mb-1.5 text-primary">Hobbies & Interests</h3>
-              <p className="text-xs leading-snug text-muted-foreground font-medium">Chess • Traveling • Open Source</p>
+          {hasMore && (
+            <div className="mt-8 text-center">
+              <Link
+                to="/certifications"
+                className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-5 py-2 text-xs sm:text-sm font-semibold text-secondary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-secondary hover:text-secondary-foreground hover:shadow-md"
+              >
+                <span>See More</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          </motion.div>
+          )}
+
+          {!showAll && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45 }}
+              className="mt-10 text-center"
+            >
+              <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-primary/70 shadow-sm hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] transition-all duration-300">
+                <h3 className="text-sm font-bold mb-1.5 text-primary">Hobbies & Interests</h3>
+                <p className="text-xs leading-snug text-muted-foreground font-medium">Chess • Traveling • Open Source</p>
+              </div>
+            </motion.div>
+          )}
         </motion.div>
       </div>
 

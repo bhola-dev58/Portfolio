@@ -30,7 +30,11 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
       'path="/"',
       'path="/about"',
       'path="/internship"',
+      'path="/experience/all"',
       'path="/projects"',
+      'path="/projects/all"',
+      'path="/skills/all"',
+      'path="/certifications"',
       'path="/my-work"',
       'path="/my-work/:slug"',
       'path="/contact"',
@@ -104,5 +108,19 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     for (const url of urlMatches) {
       assert.doesNotThrow(() => new URL(url), `Malformed URL: ${url}`);
     }
+  });
+
+  it("caps homepage section cards at 6 with dedicated See More routes", () => {
+    for (const file of [
+      "src/components/Certifications.tsx",
+      "src/components/Projects.tsx",
+      "src/components/Experience.tsx",
+      "src/components/Skills.tsx",
+    ]) {
+      const src = readSrc(file);
+      assert.ok(src.includes("MAX_VISIBLE = 6"), `${file} must define MAX_VISIBLE = 6`);
+      assert.ok(src.includes("See More"), `${file} must render a See More link when overflowing`);
+    }
+    assert.ok(fs.existsSync(path.join(ROOT, "src/pages/SectionCardsPage.tsx")));
   });
 });

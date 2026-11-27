@@ -1,7 +1,11 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useSkills } from "@/lib/api";
 import { SkillCategory } from "@/lib/initialData";
+
+const MAX_VISIBLE = 6;
 
 const badge = {
     hidden: { opacity: 0, scale: 0.7 },
@@ -18,12 +22,27 @@ const stagger = {
     visible: { transition: { staggerChildren: 0.07 } },
 };
 
-export const Skills = () => {
+export const Skills = ({ showAll = false }: { showAll?: boolean }) => {
     const { data: skillCategories = [] } = useSkills();
+    const visibleCategories = showAll ? skillCategories : skillCategories.slice(0, MAX_VISIBLE);
+    const hasMore = !showAll && skillCategories.length > MAX_VISIBLE;
 
     return (
         <section id="skills" className="py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
             <div className="container px-0 mx-auto">
+                {showAll && (
+                    <div className="max-w-6xl mx-auto mb-6">
+                        <Link
+                            to="/"
+                            state={{ scrollTo: "skills" }}
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span>Back to Home</span>
+                        </Link>
+                    </div>
+                )}
+
                 {/* Heading */}
                 <motion.h2
                     initial={{ opacity: 0, y: -30 }}
@@ -37,7 +56,7 @@ export const Skills = () => {
 
                 {/* Compact 3-Column Grid Layout */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-                    {skillCategories.map((skillCat: SkillCategory) => (
+                    {visibleCategories.map((skillCat: SkillCategory) => (
                         <motion.div
                             key={skillCat.id || skillCat._id || skillCat.category}
                             variants={card}
@@ -75,26 +94,40 @@ export const Skills = () => {
                     ))}
                 </div>
 
-                {/* LeetCode Profile Card */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.45, delay: 0.2 }}
-                    className="mt-10 text-center"
-                >
-                    <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-secondary/70 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(14,165,233,0.18)] transition-all duration-300">
-                        <h3 className="text-sm font-bold mb-1 text-secondary">Coding Platform</h3>
-                        <a
-                            href="https://leetcode.com/u/bhola-dev58"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-primary transition-colors font-medium text-xs leading-snug inline-flex items-center gap-1.5"
+                {hasMore && (
+                    <div className="mt-8 text-center">
+                        <Link
+                            to="/skills/all"
+                            className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-5 py-2 text-xs sm:text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md"
                         >
-                            LeetCode Profile: <span className="font-bold text-card-foreground hover:underline">bhola-dev58</span>
-                        </a>
+                            <span>See More</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                     </div>
-                </motion.div>
+                )}
+
+                {/* LeetCode Profile Card */}
+                {!showAll && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.45, delay: 0.2 }}
+                        className="mt-10 text-center"
+                    >
+                        <div className="inline-block bg-card/90 backdrop-blur-md px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-border/80 hover:border-secondary/70 shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(14,165,233,0.18)] transition-all duration-300">
+                            <h3 className="text-sm font-bold mb-1 text-secondary">Coding Platform</h3>
+                            <a
+                                href="https://leetcode.com/u/bhola-dev58"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary transition-colors font-medium text-xs leading-snug inline-flex items-center gap-1.5"
+                            >
+                                LeetCode Profile: <span className="font-bold text-card-foreground hover:underline">bhola-dev58</span>
+                            </a>
+                        </div>
+                    </motion.div>
+                )}
             </div>
         </section>
     );

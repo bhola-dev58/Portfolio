@@ -2,9 +2,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Globe, X, FileText, Clock } from "lucide-react";
+import { ExternalLink, Globe, X, FileText, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { useProjects } from "@/lib/api";
 import { Project } from "@/lib/initialData";
+
+const MAX_VISIBLE = 6;
 
 /* ── Variants ─────────────────────────────────────────────────────────────── */
 const heading = {
@@ -15,7 +17,7 @@ const heading = {
 const CATEGORIES = ["All", "Full Stack", "AI / ML", "Java", "Python"];
 
 /* ── Main component ───────────────────────────────────────────────────────── */
-export const Projects = () => {
+export const Projects = ({ showAll = false }: { showAll?: boolean }) => {
     const { data: projects = [] } = useProjects();
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
@@ -27,9 +29,24 @@ export const Projects = () => {
         );
     });
 
+    const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, MAX_VISIBLE);
+    const hasMore = !showAll && filteredProjects.length > MAX_VISIBLE;
+
     return (
         <section id="projects" className="py-16  px-4 sm:px-6 lg:px-8 flex items-center justify-center ">
             <div className="container px-0 mx-auto">
+                {showAll && (
+                    <div className="max-w-6xl mx-auto mb-6">
+                        <Link
+                            to="/"
+                            state={{ scrollTo: "projects" }}
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span>Back to Home</span>
+                        </Link>
+                    </div>
+                )}
 
                 {/* Heading */}
                 <motion.h2
@@ -66,7 +83,7 @@ export const Projects = () => {
                 {/* Responsive Grid Layout */}
                 <div className="max-w-6xl mx-auto">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredProjects.map((project, index) => (
+                        {visibleProjects.map((project, index) => (
                             <motion.div
                                 key={project.id}
                                 initial={{ opacity: 0, y: 30 }}
@@ -79,6 +96,18 @@ export const Projects = () => {
                             </motion.div>
                         ))}
                     </div>
+
+                    {hasMore && (
+                        <div className="mt-8 text-center">
+                            <Link
+                                to="/projects/all"
+                                className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-5 py-2 text-xs sm:text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md"
+                            >
+                                <span>See More</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                        </div>
+                    )}
                 </div>
             </div>
 

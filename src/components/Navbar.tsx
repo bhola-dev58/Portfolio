@@ -55,8 +55,16 @@ export const Navbar = () => {
 
   // Active section tracking based on actual scroll position in the viewport
   useEffect(() => {
-    if (location.pathname.startsWith("/my-work") || location.pathname === "/projects") {
+    if (location.pathname.startsWith("/my-work") || location.pathname.startsWith("/projects")) {
       setActiveSection("projects");
+      return;
+    }
+    if (location.pathname.startsWith("/experience")) {
+      setActiveSection("experience");
+      return;
+    }
+    if (location.pathname.startsWith("/skills")) {
+      setActiveSection("skills");
       return;
     }
 

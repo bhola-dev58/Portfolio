@@ -1,21 +1,38 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { Briefcase, Award, ExternalLink, X, Eye, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Briefcase, Award, ExternalLink, X, Eye, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { useExperiences } from "@/lib/api";
 import { Experience as ExperienceType } from "@/lib/initialData";
+
+const MAX_VISIBLE = 6;
 
 const heading = {
     hidden: { opacity: 0, y: -30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
-export const Experience = () => {
+export const Experience = ({ showAll = false }: { showAll?: boolean }) => {
     const { data: experiences = [] } = useExperiences();
     const [previewCert, setPreviewCert] = useState<{ title: string; company: string; url: string } | null>(null);
+    const visibleExperiences = showAll ? experiences : experiences.slice(0, MAX_VISIBLE);
+    const hasMore = !showAll && experiences.length > MAX_VISIBLE;
 
     return (
         <section id="experience" className="py-16 md:py-20 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
             <div className="container px-0 mx-auto">
+                {showAll && (
+                    <div className="max-w-6xl mx-auto mb-6">
+                        <Link
+                            to="/"
+                            state={{ scrollTo: "experience" }}
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span>Back to Home</span>
+                        </Link>
+                    </div>
+                )}
 
                 {/* Heading */}
                 <motion.h2
@@ -31,7 +48,7 @@ export const Experience = () => {
                 {/* Responsive Grid Layout (matches Projects & Certifications compact cards) */}
                 <div className="max-w-6xl mx-auto">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {experiences.map((exp: ExperienceType, index: number) => (
+                        {visibleExperiences.map((exp: ExperienceType, index: number) => (
                             <motion.div
                                 key={exp.id}
                                 initial={{ opacity: 0, y: 24 }}
@@ -90,6 +107,18 @@ export const Experience = () => {
                             </motion.div>
                         ))}
                     </div>
+
+                    {hasMore && (
+                        <div className="mt-8 text-center">
+                            <Link
+                                to="/experience/all"
+                                className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-5 py-2 text-xs sm:text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md"
+                            >
+                                <span>See More</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                        </div>
+                    )}
                 </div>
             </div>
 
