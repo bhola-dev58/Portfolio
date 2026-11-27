@@ -1,99 +1,85 @@
+import { Fragment, ReactNode, useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useProjectBySlug } from "@/lib/api";
+import { useProjectBySlug, useProjects } from "@/lib/api";
 import { Project } from "@/lib/initialData";
 import SEO from "@/components/SEO";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  ExternalLink,
-  Github,
-  FileText,
-  Sparkles,
-  Layers,
-  Cpu,
-  Target,
-  Lightbulb,
-  CheckCircle2,
-  AlertTriangle,
-  Trophy,
-  BookOpen,
-  Calendar,
-  UserCheck,
-} from "lucide-react";
+import { DocLayout } from "@/components/docs/DocLayout";
+import { TocSectionItem } from "@/components/docs/TableOfContents";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 
 interface ProjectDetailPageProps {
   previewProject?: Project | null;
 }
 
-interface StructuredSectionContentProps {
-  content?: string;
-  variant?: "default" | "amber" | "emerald" | "rose" | "secondary";
+interface DocSubsection {
+  id: string;
+  title: string;
+  content: ReactNode;
 }
 
-const StructuredSectionContent = ({ content, variant = "default" }: StructuredSectionContentProps) => {
+interface DocSection {
+  id: string;
+  title: string;
+  content?: ReactNode;
+  subsections?: DocSubsection[];
+}
+
+/** Renders structured multi-paragraph and list text cleanly using semantic HTML (<p>, <ul>, <ol>). */
+const ArticleProse = ({ content }: { content?: string }) => {
   if (!content) return null;
 
-  // Split content into major paragraphs
-  const rawParagraphs = content.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-
-  const bulletColors = {
-    default: "bg-primary",
-    amber: "bg-amber-500",
-    emerald: "bg-emerald-500",
-    rose: "bg-rose-500",
-    secondary: "bg-secondary",
-  };
+  const paragraphs = content
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
     <div className="space-y-4">
-      {rawParagraphs.map((para, pIdx) => {
-        const lines = para.split("\n").map((l) => l.trim()).filter(Boolean);
-        const isList = lines.some((l) => /^[•\-▸\d+\.]/.test(l));
+      {paragraphs.map((para, pIdx) => {
+        const lines = para
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean);
 
-        if (isList) {
+        const isBulletList = lines.length > 0 && lines.every((l) => /^[•\-▸]/.test(l));
+        const isOrderedList = lines.length > 0 && lines.every((l) => /^(\d+\.|\(\d+\))/.test(l));
+
+        // Handle lead sentence followed by list lines in the same paragraph block
+        const listStartIdx = lines.findIndex((l) => /^[•\-▸]|\d+\.|\(\d+\)/.test(l));
+        if (!isBulletList && !isOrderedList && listStartIdx > 0) {
+          const leadText = lines.slice(0, listStartIdx).join(" ");
+          const listLines = lines.slice(listStartIdx);
+          const ordered = /^(\d+\.|\(\d+\))/.test(listLines[0]);
+          const ListTag = ordered ? "ol" : "ul";
+          const listClass = ordered
+            ? "list-decimal pl-6 space-y-2 text-base leading-7 text-foreground/90"
+            : "list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90";
+
           return (
-            <div key={pIdx} className="grid grid-cols-1 gap-2.5 pt-1">
-              {lines.map((line, lIdx) => {
-                const cleaned = line
-                  .replace(/^[•\-▸\s]+/, "")
-                  .replace(/^\d+\.\s*/, "")
-                  .replace(/^\(\d+\)\s*/, "");
-
-                // Highlight title prefix before colon or em-dash
-                const splitMatch = cleaned.match(/^([^:—]+)([:—])\s*(.*)$/);
-                if (splitMatch) {
-                  const [, title, sep, desc] = splitMatch;
-                  return (
-                    <div
-                      key={lIdx}
-                      className="flex items-start gap-3 p-3.5 sm:p-4 rounded-xl bg-background/50 border border-border/50 hover:border-border transition-colors shadow-xs"
-                    >
-                      <div className={`w-2 h-2 rounded-full mt-2 shrink-0 ${bulletColors[variant]}`} />
-                      <div className="text-sm sm:text-base leading-relaxed">
-                        <strong className="text-foreground font-semibold">{title}{sep}</strong>{" "}
-                        <span className="text-muted-foreground">{desc}</span>
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={lIdx}
-                    className="flex items-start gap-3 p-3 sm:p-3.5 rounded-xl bg-background/40 border border-border/40 text-sm sm:text-base text-foreground/90"
-                  >
-                    <div className={`w-2 h-2 rounded-full mt-2 shrink-0 ${bulletColors[variant]}`} />
-                    <span className="leading-relaxed">{cleaned}</span>
-                  </div>
-                );
-              })}
+            <div key={pIdx} className="space-y-3">
+              <p className="text-base leading-7 text-foreground/90">{leadText}</p>
+              <ListTag className={listClass}>
+                {listLines.map((line, lIdx) => renderListItem(line, lIdx))}
+              </ListTag>
             </div>
           );
         }
 
+        if (isBulletList || isOrderedList) {
+          const ListTag = isOrderedList ? "ol" : "ul";
+          const listClass = isOrderedList
+            ? "list-decimal pl-6 space-y-2 text-base leading-7 text-foreground/90"
+            : "list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90";
+
+          return (
+            <ListTag key={pIdx} className={listClass}>
+              {lines.map((line, lIdx) => renderListItem(line, lIdx))}
+            </ListTag>
+          );
+        }
+
         return (
-          <p key={pIdx} className="text-base sm:text-lg text-foreground/90 leading-relaxed font-normal">
+          <p key={pIdx} className="text-base leading-7 text-foreground/90">
             {para}
           </p>
         );
@@ -102,20 +88,606 @@ const StructuredSectionContent = ({ content, variant = "default" }: StructuredSe
   );
 };
 
+function renderListItem(rawLine: string, key: number) {
+  const cleaned = rawLine
+    .replace(/^[•\-▸\s]+/, "")
+    .replace(/^\d+\.\s*/, "")
+    .replace(/^\(\d+\)\s*/, "");
+
+  const splitMatch = cleaned.match(/^([^:—]+)([:—])\s*(.*)$/);
+  if (splitMatch) {
+    const [, title, sep, desc] = splitMatch;
+    return (
+      <li key={key}>
+        <strong className="font-semibold text-foreground">
+          {title}
+          {sep}
+        </strong>{" "}
+        <span>{desc}</span>
+      </li>
+    );
+  }
+
+  return <li key={key}>{cleaned}</li>;
+}
+
+const TodoPlaceholder = ({ label }: { label: string }) => (
+  <span className="inline-block font-mono text-xs px-2 py-0.5 rounded bg-muted text-foreground/80">
+    {label}
+  </span>
+);
+
 export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
-  // Fetch project from hook if not in preview mode
-  const { data: fetchedProject, isLoading } = useProjectBySlug(previewProject ? undefined : slug);
+  const { data: fetchedProject, isLoading } = useProjectBySlug(
+    previewProject ? undefined : slug
+  );
+  const { data: allProjects = [] } = useProjects();
 
   const project = previewProject || fetchedProject;
+
+  const defaultImage =
+    "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
+
+  // Build single-source-of-truth sections array for both sidebar ToC and article content
+  const sections: DocSection[] = useMemo(() => {
+    if (!project) return [];
+
+    const isBrainTumorXai = project.slug === "brain-tumor-xai";
+    const isTrustMoss = project.slug === "trustmoss";
+    const list: DocSection[] = [];
+
+    // 1. Overview
+    if (project.description) {
+      list.push({
+        id: "overview",
+        title: "Overview",
+        content: (
+          <div className="space-y-4">
+            <ArticleProse content={project.description} />
+            {isBrainTumorXai && (
+              <blockquote className="border-l-4 border-primary pl-4 italic text-foreground/90 my-4">
+                Designed for clinical safety and auditability: combines 98.88% diagnostic classification on BraTS 2019 with anatomical tissue-gated saliency so clinicians never rely on skull-edge artifacts.
+              </blockquote>
+            )}
+          </div>
+        ),
+      });
+    }
+
+    // 2. Problem Statement
+    if (project.problem && project.problem.trim()) {
+      list.push({
+        id: "problem-statement",
+        title: "Problem Statement",
+        content: (
+          <div className="space-y-4">
+            <ArticleProse content={project.problem} />
+          </div>
+        ),
+      });
+    }
+
+    // 3. Dataset (explicit section for ML projects like BrainTumorXAI)
+    if (isBrainTumorXai) {
+      list.push({
+        id: "dataset",
+        title: "Dataset",
+        content: (
+          <div className="space-y-4">
+            <p className="text-base leading-7 text-foreground/90">
+              Evaluated on the benchmark <strong className="font-semibold text-foreground">BraTS 2019</strong> brain MRI dataset across four diagnostic classes: Glioma, Meningioma, Pituitary Tumor, and No Tumor.
+            </p>
+            <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
+              <li>
+                <strong className="font-semibold text-foreground">Validation Cohort:</strong> 1,269 isolated validation MRI scans.
+              </li>
+              <li>
+                <strong className="font-semibold text-foreground">Preprocessing Pipeline:</strong> Min-max intensity normalization paired with dynamic Otsu contour isolation to remove non-brain cranial tissue.
+              </li>
+              <li>
+                <strong className="font-semibold text-foreground">Training / Test Split Breakdown:</strong>{" "}
+                <TodoPlaceholder label="TODO: add training & test split counts" />
+              </li>
+              <li>
+                <strong className="font-semibold text-foreground">Class Distribution & Input Resolution:</strong>{" "}
+                <TodoPlaceholder label="TODO: add per-class MRI counts and input tensor resolution" />
+              </li>
+            </ul>
+          </div>
+        ),
+      });
+    }
+
+    // 4. Methodology (h3 per model for BrainTumorXAI; Approach + Architecture subsections for all others)
+    if (isBrainTumorXai) {
+      list.push({
+        id: "methodology",
+        title: "Methodology",
+        content: (
+          <div className="space-y-4">
+            <ArticleProse content={project.approach} />
+            {project.architecture && (
+              <div className="pt-2">
+                <ArticleProse content={project.architecture} />
+              </div>
+            )}
+          </div>
+        ),
+        subsections: [
+          {
+            id: "model-convnext",
+            title: "ConvNeXt-Small",
+            content: (
+              <div className="space-y-2">
+                <p className="text-base leading-7 text-foreground/90">
+                  Assigned the primary <strong className="font-semibold text-foreground">39%</strong> ensemble voting weight after Nelder-Mead simplex optimization. Captures modern spatial convolutional patch representations across tumor texture boundaries.
+                </p>
+                <p className="text-sm text-foreground/80">
+                  Backbone hyperparameters & training schedule: <TodoPlaceholder label="TODO: add learning rate, epochs, and batch size" />
+                </p>
+              </div>
+            ),
+          },
+          {
+            id: "model-inception",
+            title: "InceptionV3",
+            content: (
+              <div className="space-y-2">
+                <p className="text-base leading-7 text-foreground/90">
+                  Assigned a <strong className="font-semibold text-foreground">32%</strong> ensemble voting weight. Provides multi-scale spatial receptive fields capable of capturing varying lesion sizes across axial, coronal, and sagittal MRI slices.
+                </p>
+                <p className="text-sm text-foreground/80">
+                  Fine-tuned layer configuration: <TodoPlaceholder label="TODO: add frozen vs unfrozen layer count" />
+                </p>
+              </div>
+            ),
+          },
+          {
+            id: "model-densenet",
+            title: "DenseNet121",
+            content: (
+              <div className="space-y-2">
+                <p className="text-base leading-7 text-foreground/90">
+                  Assigned a <strong className="font-semibold text-foreground">29%</strong> ensemble voting weight and serves as the primary feature extraction backbone for Brain-Masked Grad-CAM++ gradient computation via dense layer-wise feature reuse.
+                </p>
+                <p className="text-sm text-foreground/80">
+                  Feature target layer details: <TodoPlaceholder label="TODO: add target convolutional layer name" />
+                </p>
+              </div>
+            ),
+          },
+        ],
+      });
+    } else if (project.approach || project.architecture || project.architectureImage) {
+      const subItems: DocSubsection[] = [];
+      if (project.approach && project.approach.trim()) {
+        subItems.push({
+          id: "methodology-approach",
+          title: "Engineering Approach",
+          content: <ArticleProse content={project.approach} />,
+        });
+      }
+      if ((project.architecture && project.architecture.trim()) || project.architectureImage) {
+        subItems.push({
+          id: "methodology-architecture",
+          title: "System Architecture",
+          content: (
+            <div className="space-y-4">
+              {project.architecture && <ArticleProse content={project.architecture} />}
+              {project.architectureImage && (
+                <figure className="my-4 border border-border rounded-lg overflow-hidden">
+                  <img
+                    src={project.architectureImage}
+                    alt={`${project.title} architecture diagram`}
+                    width={1200}
+                    height={675}
+                    loading="lazy"
+                    className="w-full h-auto object-contain max-h-[480px]"
+                  />
+                  <figcaption className="px-4 py-2 text-xs text-muted-foreground bg-muted/30">
+                    System architecture overview for {project.title}.
+                  </figcaption>
+                </figure>
+              )}
+            </div>
+          ),
+        });
+      }
+
+      list.push({
+        id: "methodology",
+        title: "Methodology",
+        subsections: subItems,
+      });
+    }
+
+    // 5. Explainability (XAI) Approach (BrainTumorXAI) or Key Features (all projects)
+    if (isBrainTumorXai) {
+      list.push({
+        id: "explainability-xai",
+        title: "Explainability (XAI) Approach",
+        content: (
+          <div className="space-y-4">
+            <p className="text-base leading-7 text-foreground/90">
+              Standard Grad-CAM visualizations often attribute high importance to cranial bone structures outside the brain parenchyma. BrainTumorXAI addresses this via <strong className="font-semibold text-foreground">Brain-Masked Grad-CAM++</strong>: second-order spatial gradients are computed and multiplicatively gated using dynamic Otsu contour tissue masks (Hadamard gating), eliminating 100% of skull-edge leakage.
+            </p>
+            <pre className="p-4 rounded-lg border border-border bg-muted/40 overflow-x-auto text-sm font-mono leading-relaxed text-foreground">
+              <code>{`# Anatomical Hadamard Gating\nbrain_mask = dynamic_otsu_contour(mri_slice)\nsaliency_map = relu(grad_cam_plus_plus(densenet121, mri_slice))\nanatomical_xai = saliency_map * brain_mask`}</code>
+            </pre>
+            {(project.keyFeatures || project.highlights) && (
+              <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
+                {(project.keyFeatures || project.highlights || []).map((feat, idx) =>
+                  renderListItem(feat, idx)
+                )}
+              </ul>
+            )}
+          </div>
+        ),
+      });
+    } else if (
+      (project.keyFeatures && project.keyFeatures.length > 0) ||
+      (project.highlights && project.highlights.length > 0)
+    ) {
+      const items = project.keyFeatures?.length ? project.keyFeatures : project.highlights || [];
+      list.push({
+        id: "key-features",
+        title: "Key Features",
+        content: (
+          <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
+            {items.map((feat, idx) => renderListItem(feat, idx))}
+          </ul>
+        ),
+      });
+    }
+
+    // 6. Results (Comparison Table for BrainTumorXAI & TrustMoss benchmarks + Prose)
+    if (isBrainTumorXai) {
+      list.push({
+        id: "results",
+        title: "Results",
+        content: (
+          <div className="space-y-6">
+            <div className="overflow-x-auto border border-border rounded-lg">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="bg-muted/50 border-b border-border">
+                  <tr>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Model</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Accuracy</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Precision</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Recall</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">F1</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  <tr>
+                    <th scope="row" className="py-3 px-4 font-medium text-foreground">ConvNeXt-Small (39% weight)</th>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="py-3 px-4 font-medium text-foreground">InceptionV3 (32% weight)</th>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="py-3 px-4 font-medium text-foreground">DenseNet121 (29% weight)</th>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
+                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
+                  </tr>
+                  <tr className="bg-primary/5 font-semibold">
+                    <th scope="row" className="py-3 px-4 text-foreground">Heterogeneous Tri-Ensemble (10-Pass TTA)</th>
+                    <td className="py-3 px-4 text-primary">98.88%</td>
+                    <td className="py-3 px-4 text-primary">98.85%</td>
+                    <td className="py-3 px-4 text-primary">98.80%</td>
+                    <td className="py-3 px-4 text-primary">98.75%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            {project.results && <ArticleProse content={project.results} />}
+          </div>
+        ),
+      });
+    } else if (project.results && project.results.trim()) {
+      list.push({
+        id: "results",
+        title: "Results",
+        content: (
+          <div className="space-y-6">
+            {isTrustMoss && (
+              <div className="overflow-x-auto border border-border rounded-lg">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead className="bg-muted/50 border-b border-border">
+                    <tr>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Metric</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Baseline</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">TrustMoss</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Improvement</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">P95 Retrieval Latency</th>
+                      <td className="py-3 px-4">120ms – 250ms</td>
+                      <td className="py-3 px-4 text-primary font-semibold">&lt; 15ms</td>
+                      <td className="py-3 px-4">90% faster</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">End-to-End P95 Overhead</th>
+                      <td className="py-3 px-4">650ms – 1200ms</td>
+                      <td className="py-3 px-4 text-primary font-semibold">&lt; 45ms</td>
+                      <td className="py-3 px-4">93% reduction</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">Groundedness Verification</th>
+                      <td className="py-3 px-4">350ms – 700ms</td>
+                      <td className="py-3 px-4 text-primary font-semibold">&lt; 5ms</td>
+                      <td className="py-3 px-4">98.5% lower overhead</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">Incident Remediation (MTTR)</th>
+                      <td className="py-3 px-4">4.2 minutes</td>
+                      <td className="py-3 px-4 text-primary font-semibold">18 seconds</td>
+                      <td className="py-3 px-4">93% reduction</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <ArticleProse content={project.results} />
+          </div>
+        ),
+      });
+    }
+
+    // 7. Tech Stack
+    const techItems =
+      project.technologies && project.technologies.length > 0
+        ? project.technologies
+        : project.tags || [];
+    if (techItems.length > 0) {
+      list.push({
+        id: "tech-stack",
+        title: "Tech Stack",
+        content: (
+          <div className="space-y-4">
+            <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90 columns-1 sm:columns-2">
+              {techItems.map((tech, idx) => (
+                <li key={idx} className="break-inside-avoid">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ),
+      });
+    }
+
+    // 8. Challenges & Learnings (with h3 subsections)
+    const hasChallenges = Boolean(project.challenges && project.challenges.trim());
+    const hasSolutions = Boolean(project.solutions && project.solutions.trim());
+    const hasLearnings = Boolean(project.learnings && project.learnings.trim());
+    if (hasChallenges || hasSolutions || hasLearnings) {
+      const challengeSubs: DocSubsection[] = [];
+      if (hasChallenges || hasSolutions) {
+        challengeSubs.push({
+          id: "challenges-and-solutions",
+          title: "Technical Challenges & Solutions",
+          content: (
+            <div className="space-y-4">
+              {hasChallenges && <ArticleProse content={project.challenges} />}
+              {hasSolutions && <ArticleProse content={project.solutions} />}
+            </div>
+          ),
+        });
+      }
+      if (hasLearnings) {
+        challengeSubs.push({
+          id: "key-learnings",
+          title: "Key Learnings",
+          content: <ArticleProse content={project.learnings} />,
+        });
+      }
+
+      list.push({
+        id: "challenges-and-learnings",
+        title: "Challenges & Learnings",
+        subsections: challengeSubs,
+      });
+    }
+
+    // 9. Future Work
+    list.push({
+      id: "future-work",
+      title: "Future Work",
+      content: isBrainTumorXai ? (
+        <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
+          <li>
+            Multi-center external clinical dataset validation:{" "}
+            <TodoPlaceholder label="TODO: add external validation plan & IRB target" />
+          </li>
+          <li>
+            3D volumetric NIfTI / DICOM series inference support:{" "}
+            <TodoPlaceholder label="TODO: add 3D segmentation benchmark goal" />
+          </li>
+          <li>
+            Direct DICOMweb PACS orthanc connector integration:{" "}
+            <TodoPlaceholder label="TODO: add hospital integration milestone" />
+          </li>
+        </ul>
+      ) : (
+        <p className="text-base leading-7 text-foreground/90">
+          Planned roadmap & next engineering milestones:{" "}
+          <TodoPlaceholder label={`TODO: add planned future improvements for ${project.title}`} />
+        </p>
+      ),
+    });
+
+    // 10. Links / References
+    if (project.github_url || project.deployed_url || project.doc_url) {
+      list.push({
+        id: "links-references",
+        title: "Links & References",
+        content: (
+          <ul className="list-disc pl-6 space-y-2 text-base leading-7">
+            {project.github_url && (
+              <li>
+                Source Code:{" "}
+                <a
+                  href={project.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  {project.github_url} <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </li>
+            )}
+            {project.deployed_url && (
+              <li>
+                Live Deployment:{" "}
+                <a
+                  href={project.deployed_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  {project.deployed_url} <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </li>
+            )}
+            {project.doc_url && (
+              <li>
+                Training Notebook / Documentation:{" "}
+                <a
+                  href={project.doc_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  {project.doc_url} <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </li>
+            )}
+          </ul>
+        ),
+      });
+    }
+
+    return list;
+  }, [project]);
+
+  const tocItems: TocSectionItem[] = useMemo(
+    () =>
+      sections.map((s) => ({
+        id: s.id,
+        title: s.title,
+        subsections: s.subsections?.map((sub) => ({ id: sub.id, title: sub.title })),
+      })),
+    [sections]
+  );
+
+  const allObservedIds = useMemo(() => {
+    const ids: string[] = [];
+    tocItems.forEach((s) => {
+      ids.push(s.id);
+      s.subsections?.forEach((sub) => ids.push(sub.id));
+    });
+    return ids;
+  }, [tocItems]);
+
+  const [activeId, setActiveId] = useState<string>(allObservedIds[0] || "overview");
+
+  // Sync default active section when project changes
+  useEffect(() => {
+    if (allObservedIds.length > 0) {
+      setActiveId(allObservedIds[0]);
+    }
+  }, [allObservedIds]);
+
+  // IntersectionObserver scroll-spy across all h2 section & h3 subsection headings
+  useEffect(() => {
+    if (allObservedIds.length === 0) return;
+
+    const visibleSet = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleSet.add(entry.target.id);
+          } else {
+            visibleSet.delete(entry.target.id);
+          }
+        });
+
+        const firstVisible = allObservedIds.find((id) => visibleSet.has(id));
+        if (firstVisible) {
+          setActiveId(firstVisible);
+        }
+      },
+      {
+        rootMargin: "-96px 0px -65% 0px",
+        threshold: [0, 0.25],
+      }
+    );
+
+    allObservedIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [allObservedIds]);
+
+  const handleTocClick = (id: string) => {
+    setActiveId(id);
+    const el = document.getElementById(id);
+    if (el) {
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      if (!previewProject) {
+        window.history.replaceState(null, "", `#${id}`);
+      }
+    }
+  };
+
+  // Previous / Next project navigation
+  const { prevProject, nextProject } = useMemo(() => {
+    if (previewProject || !project || allProjects.length === 0) {
+      return { prevProject: null, nextProject: null };
+    }
+    const sorted = [...allProjects].sort(
+      (a, b) => (a.displayOrder ?? 99) - (b.displayOrder ?? 99)
+    );
+    const idx = sorted.findIndex(
+      (p) => p.slug === project.slug || p.id === project.id
+    );
+    if (idx === -1) return { prevProject: null, nextProject: null };
+    return {
+      prevProject: idx > 0 ? sorted[idx - 1] : null,
+      nextProject: idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    };
+  }, [allProjects, project, previewProject]);
 
   if (isLoading && !previewProject) {
     return (
       <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm text-muted-foreground font-medium">Loading engineering case study...</p>
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+        <p className="text-sm text-muted-foreground font-medium">Loading engineering documentation...</p>
       </div>
     );
   }
@@ -124,40 +696,26 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
     return (
       <div className="min-h-screen pt-32 pb-20 px-4 max-w-xl mx-auto text-center space-y-6">
         <SEO title="Project Not Found | Bhola Yadav" description="Project case study not found." />
-        <h2 className="text-3xl font-bold">Case Study Not Found</h2>
+        <h1 className="text-3xl font-bold">Case Study Not Found</h1>
         <p className="text-muted-foreground">
-          The requested project case study could not be found or has not been published yet.
+          The requested project documentation could not be found or has not been published yet.
         </p>
-        <Button onClick={() => navigate("/my-work")} className="gap-2 rounded-full">
-          <ArrowLeft className="w-4 h-4" /> Return to My Work
-        </Button>
+        <button
+          type="button"
+          onClick={() => navigate("/my-work")}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to My Work
+        </button>
       </div>
     );
   }
 
   if (!project) return null;
 
-  const defaultImage =
-    "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
-
-  const hasOverview = Boolean(project.description);
-  const hasProblem = Boolean(project.problem && project.problem.trim());
-  const hasApproach = Boolean(project.approach && project.approach.trim());
-  const hasArchitecture = Boolean(
-    (project.architecture && project.architecture.trim()) || project.architectureImage
+  const displayTags = Array.from(
+    new Set([...(project.tags || []), ...(project.technologies?.slice(0, 4) || [])])
   );
-  const hasKeyFeatures = Boolean(
-    (project.keyFeatures && project.keyFeatures.length > 0) ||
-      (project.highlights && project.highlights.length > 0)
-  );
-  const hasTechStack = Boolean(
-    (project.technologies && project.technologies.length > 0) ||
-      (project.tags && project.tags.length > 0)
-  );
-  const hasChallenges = Boolean(project.challenges && project.challenges.trim());
-  const hasSolutions = Boolean(project.solutions && project.solutions.trim());
-  const hasResults = Boolean(project.results && project.results.trim());
-  const hasLearnings = Boolean(project.learnings && project.learnings.trim());
 
   return (
     <>
@@ -166,337 +724,200 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
         description={project.shortDescription || project.description}
       />
 
-      <article className="min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-12">
-        {/* Back Link */}
-        {!previewProject && (
-          <div className="pt-2">
+      <DocLayout
+        tocItems={tocItems}
+        activeId={activeId}
+        onTocClick={handleTocClick}
+        topBar={
+          !previewProject ? (
             <Link
               to="/my-work"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               <ArrowLeft className="w-4 h-4" /> Back to My Work
             </Link>
-          </div>
-        )}
+          ) : undefined
+        }
+      >
+        {/* Document Header Block */}
+        <header className="space-y-6 mb-10">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-foreground">
+            {project.title}
+          </h1>
 
-        {/* HERO HEADER */}
-        <header className="space-y-8">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {project.category && (
-                <Badge variant="outline" className="rounded-full px-3 py-1 border-primary/40 text-primary">
-                  {project.category}
-                </Badge>
+          {project.shortDescription && (
+            <p className="text-lg leading-7 text-foreground/85">
+              {project.shortDescription}
+            </p>
+          )}
+
+          {/* Clean Metadata Row */}
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            {project.role && (
+              <div>
+                <dt className="inline font-semibold text-foreground">Role: </dt>
+                <dd className="inline">{project.role}</dd>
+              </div>
+            )}
+            {project.category && (
+              <div>
+                <dt className="inline font-semibold text-foreground">Category: </dt>
+                <dd className="inline">{project.category}</dd>
+              </div>
+            )}
+            {project.period && (
+              <div>
+                <dt className="inline font-semibold text-foreground">Timeline: </dt>
+                <dd className="inline">{project.period}</dd>
+              </div>
+            )}
+          </dl>
+
+          {/* Tag List as Borderless Flat Chips */}
+          {displayTags.length > 0 && (
+            <ul aria-label="Project tags" className="flex flex-wrap gap-2">
+              {displayTags.map((tag, idx) => (
+                <li
+                  key={idx}
+                  className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-muted text-foreground/90"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* External Action Links as Real Anchors */}
+          {(project.deployed_url || project.github_url || project.doc_url) && (
+            <div className="flex flex-wrap items-center gap-5 pt-1 text-sm font-semibold">
+              {project.deployed_url && (
+                <a
+                  href={project.deployed_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  Live Demo <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               )}
-              {project.projectType && (
-                <Badge variant="secondary" className="rounded-full px-3 py-1">
-                  {project.projectType}
-                </Badge>
+              {project.github_url && (
+                <a
+                  href={project.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  GitHub Repository <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               )}
-              {project.featured && (
-                <Badge className="rounded-full px-3 py-1 bg-amber-500 text-white gap-1">
-                  <Sparkles className="w-3 h-3 fill-current" /> Featured Case Study
-                </Badge>
+              {project.doc_url && (
+                <a
+                  href={project.doc_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-foreground/80 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  Report / Notebook <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               )}
             </div>
+          )}
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
-              {project.title}
-            </h1>
-
-            {project.shortDescription && (
-              <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed font-medium">
-                {project.shortDescription}
-              </p>
-            )}
-
-            {/* Quick At-a-Glance Executive Summary Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-              <div className="p-3.5 rounded-xl bg-card/60 border border-border/60">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
-                  Domain
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {project.category || "Full Stack"}
-                </span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-card/60 border border-border/60">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
-                  Project Type
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {project.projectType || "Web Application"}
-                </span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-card/60 border border-border/60">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
-                  Engineering Role
-                </span>
-                <span className="text-sm font-semibold text-primary truncate block" title={project.role}>
-                  {project.role || "Full Stack Engineer"}
-                </span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-card/60 border border-border/60">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
-                  Timeline
-                </span>
-                <span className="text-sm font-semibold text-secondary">
-                  {project.period || "2025"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Links & Buttons */}
-          <div className="flex flex-wrap items-center gap-4">
-            {project.deployed_url && (
-              <Button size="lg" className="rounded-full gap-2 shadow-lg shadow-orange-500/20" asChild>
-                <a href={project.deployed_url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-4 h-4" /> Live Demo
-                </a>
-              </Button>
-            )}
-            {project.github_url && (
-              <Button size="lg" variant="outline" className="rounded-full gap-2 border-2" asChild>
-                <a href={project.github_url} target="_blank" rel="noopener noreferrer">
-                  <Github className="w-4 h-4" /> View GitHub Repo
-                </a>
-              </Button>
-            )}
-            {project.doc_url && (
-              <Button size="lg" variant="ghost" className="rounded-full gap-2 text-muted-foreground" asChild>
-                <a href={project.doc_url} target="_blank" rel="noopener noreferrer">
-                  <FileText className="w-4 h-4" /> Documentation
-                </a>
-              </Button>
-            )}
-          </div>
-
-          {/* Main Hero Image */}
-          <div className="relative w-full rounded-2xl overflow-hidden border border-border/70 shadow-2xl bg-card/40 aspect-video max-h-[480px]">
+          {/* Hero Figure */}
+          <figure className="my-8 border border-border rounded-lg overflow-hidden bg-muted/20">
             <img
               src={project.image || defaultImage}
-              alt={project.title}
-              className="w-full h-full object-cover"
+              alt={`${project.title} preview banner`}
+              width={1200}
+              height={675}
+              loading="lazy"
+              className="w-full h-auto max-h-[420px] object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = defaultImage;
               }}
             />
-          </div>
+            <figcaption className="px-4 py-2.5 text-xs text-muted-foreground bg-muted/30">
+              {project.projectType || "Engineering Case Study"} — {project.title}
+            </figcaption>
+          </figure>
         </header>
 
-        {/* 01 — OVERVIEW */}
-        {hasOverview && (
-          <section id="overview" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-primary">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-primary/10 text-primary">
-                01
-              </span>
-              Executive Overview
-            </h2>
-            <StructuredSectionContent content={project.description} variant="default" />
-          </section>
-        )}
+        {/* Documentation Sections (Separated solely by <hr>, zero cards/boxes/shadows) */}
+        {sections.map((section, idx) => (
+          <Fragment key={section.id}>
+            {idx > 0 && <hr className="my-12 border-border/60" />}
+            <section
+              id={section.id}
+              aria-labelledby={`${section.id}-heading`}
+              className="scroll-mt-24 space-y-5"
+            >
+              <h2
+                id={`${section.id}-heading`}
+                className="text-2xl font-bold tracking-tight text-foreground scroll-mt-24"
+              >
+                {section.title}
+              </h2>
 
-        {/* 02 — PROBLEM */}
-        {hasProblem && (
-          <section id="problem" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-amber-500">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-amber-500/10 text-amber-500">
-                02
-              </span>
-              <Target className="w-5 h-5" />
-              The Problem & Core Bottlenecks
-            </h2>
-            <StructuredSectionContent content={project.problem} variant="amber" />
-          </section>
-        )}
+              {section.content}
 
-        {/* 03 — APPROACH */}
-        {hasApproach && (
-          <section id="approach" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-secondary">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-secondary/10 text-secondary">
-                03
-              </span>
-              <Lightbulb className="w-5 h-5" />
-              Engineering Approach & Methodology
-            </h2>
-            <StructuredSectionContent content={project.approach} variant="secondary" />
-          </section>
-        )}
-
-        {/* 04 — ARCHITECTURE */}
-        {hasArchitecture && (
-          <section id="architecture" className="space-y-6 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-primary">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-primary/10 text-primary">
-                04
-              </span>
-              <Layers className="w-5 h-5" />
-              System Architecture & Design
-            </h2>
-
-            {project.architecture && (
-              <StructuredSectionContent content={project.architecture} variant="default" />
-            )}
-
-            {project.architectureImage && (
-              <div className="rounded-xl overflow-hidden border border-border/60 shadow-lg bg-background/50">
-                <img
-                  src={project.architectureImage}
-                  alt="System Architecture Diagram"
-                  className="w-full object-contain max-h-[500px]"
-                />
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* 05 — KEY FEATURES */}
-        {hasKeyFeatures && (
-          <section id="features" className="space-y-6 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-emerald-500">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500">
-                05
-              </span>
-              <CheckCircle2 className="w-5 h-5" />
-              Key Features & Highlights
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {(project.keyFeatures || project.highlights || []).map((feature, idx) => {
-                const splitMatch = feature.match(/^([^:—]+)([:—])\s*(.*)$/);
-                if (splitMatch) {
-                  const [, title, sep, desc] = splitMatch;
-                  return (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3 p-4 rounded-xl bg-background/50 border border-border/50 shadow-xs hover:border-emerald-500/40 transition-colors"
+              {section.subsections &&
+                section.subsections.map((sub) => (
+                  <div key={sub.id} className="pt-3 space-y-3">
+                    <h3
+                      id={sub.id}
+                      className="text-xl font-semibold tracking-tight text-foreground scroll-mt-24"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-1 flex-shrink-0" />
-                      <div className="text-sm leading-relaxed">
-                        <strong className="text-foreground font-semibold block mb-0.5">{title}</strong>
-                        <span className="text-muted-foreground">{desc}</span>
-                      </div>
-                    </div>
-                  );
-                }
-                return (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-3 p-3.5 rounded-xl bg-background/40 border border-border/40 shadow-xs hover:border-emerald-500/30 transition-colors"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-1 flex-shrink-0" />
-                    <span className="text-sm text-foreground/90 leading-snug">{feature}</span>
+                      {sub.title}
+                    </h3>
+                    {sub.content}
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                ))}
+            </section>
+          </Fragment>
+        ))}
 
-        {/* 06 — TECH STACK */}
-        {hasTechStack && (
-          <section id="tech-stack" className="space-y-6 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-secondary">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-secondary/10 text-secondary">
-                06
-              </span>
-              <Cpu className="w-5 h-5" />
-              Technologies & Infrastructure
-            </h2>
-            <div className="flex flex-wrap gap-2.5">
-              {(project.technologies || project.tags || []).map((tech, idx) => (
-                <Badge
-                  key={idx}
-                  variant="secondary"
-                  className="text-sm px-4 py-1.5 rounded-full font-semibold bg-secondary/15 text-secondary border border-secondary/20 hover:bg-secondary/25 transition-colors"
-                >
-                  {tech}
-                </Badge>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 07 — CHALLENGES */}
-        {hasChallenges && (
-          <section id="challenges" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-rose-500">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-rose-500/10 text-rose-500">
-                07
-              </span>
-              <AlertTriangle className="w-5 h-5" />
-              Technical Challenges
-            </h2>
-            <StructuredSectionContent content={project.challenges} variant="rose" />
-          </section>
-        )}
-
-        {/* 08 — SOLUTIONS */}
-        {hasSolutions && (
-          <section id="solutions" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-emerald-500">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500">
-                08
-              </span>
-              <CheckCircle2 className="w-5 h-5" />
-              Engineering Solutions & Implementation
-            </h2>
-            <StructuredSectionContent content={project.solutions} variant="emerald" />
-          </section>
-        )}
-
-        {/* 09 — RESULTS */}
-        {hasResults && (
-          <section id="results" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-amber-500">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-amber-500/10 text-amber-500">
-                09
-              </span>
-              <Trophy className="w-5 h-5" />
-              Quantified Results & Metrics
-            </h2>
-            <StructuredSectionContent content={project.results} variant="amber" />
-          </section>
-        )}
-
-        {/* 10 — LEARNINGS */}
-        {hasLearnings && (
-          <section id="learnings" className="space-y-4 p-6 sm:p-8 rounded-2xl bg-card/60 border border-border/60 scroll-mt-28">
-            <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-primary">
-              <span className="text-xs font-black tracking-widest px-2 py-0.5 rounded bg-primary/10 text-primary">
-                10
-              </span>
-              <BookOpen className="w-5 h-5" />
-              Key Learnings & Takeaways
-            </h2>
-            <StructuredSectionContent content={project.learnings} variant="default" />
-          </section>
-        )}
-
-        {/* Footer Navigation CTA */}
-        <div className="pt-8 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link
-            to="/my-work"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+        {/* Bottom Prev / Next Project Navigation */}
+        {!previewProject && (prevProject || nextProject) && (
+          <nav
+            aria-label="Project navigation"
+            className="mt-16 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to All Projects
-          </Link>
-          <div className="flex items-center gap-3">
-            {project.deployed_url && (
-              <Button size="sm" asChild>
-                <a href={project.deployed_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
-                  <ExternalLink className="w-3.5 h-3.5" /> Visit Live
-                </a>
-              </Button>
-            )}
-            <Button size="sm" variant="outline" asChild>
-              <Link to="/#contact">Contact Bhola</Link>
-            </Button>
-          </div>
-        </div>
-      </article>
+            <div>
+              {prevProject && (
+                <Link
+                  to={`/my-work/${prevProject.slug}`}
+                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                  <span>
+                    <span className="block text-xs uppercase tracking-wider text-muted-foreground">
+                      Previous
+                    </span>
+                    <span className="font-semibold text-foreground">{prevProject.title}</span>
+                  </span>
+                </Link>
+              )}
+            </div>
+
+            <div className="sm:text-right">
+              {nextProject && (
+                <Link
+                  to={`/my-work/${nextProject.slug}`}
+                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                  <span>
+                    <span className="block text-xs uppercase tracking-wider text-muted-foreground">
+                      Next
+                    </span>
+                    <span className="font-semibold text-foreground">{nextProject.title}</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </Link>
+              )}
+            </div>
+          </nav>
+        )}
+      </DocLayout>
     </>
   );
 };
