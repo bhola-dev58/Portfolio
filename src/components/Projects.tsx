@@ -182,73 +182,95 @@ const ProjectCard = ({ project, onOpenModal }: { project: Project; onOpenModal: 
     const categoryLabel = project.category || "Project";
 
     return (
-        <button
-            type="button"
+        <div
             onClick={onOpenModal}
-            className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/90 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/90 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-[0_8px_30px_rgba(249,115,22,0.18)] focus-within:ring-2 focus-within:ring-primary/40 focus-within:ring-offset-2 focus-within:ring-offset-background"
         >
-            <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-gradient-to-br from-primary/20 to-secondary/20">
-                {project.image && (
-                    <img
-                        src={project.image}
-                        alt={project.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                )}
-            </div>
-
-            <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-                <div className="flex min-h-[2.5rem] items-center">
-                    <h3 className="line-clamp-2 w-full text-sm font-bold text-card-foreground transition-colors group-hover:text-primary">
-                        {project.title}
-                    </h3>
-                </div>
-
-                <div className="mt-0.5 flex min-h-[2.25rem] items-center">
-                    <p className="line-clamp-2 w-full text-xs leading-snug text-muted-foreground">
-                        {summary}
-                    </p>
-                </div>
-
-                <div className="mt-1.5 flex min-h-[1.375rem] flex-wrap items-center gap-1.5">
-                    {visibleTags.map((tag, i) => (
-                        <span
-                            key={i}
-                            className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
-                        >
-                            {tag}
-                        </span>
-                    ))}
-                    {remainingTagsCount > 0 && (
-                        <span
-                            className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
-                            title={tags.slice(MAX_TAGS).join(", ")}
-                        >
-                            +{remainingTagsCount}
-                        </span>
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenModal();
+                }}
+                className="flex flex-1 w-full cursor-pointer flex-col text-left focus:outline-none"
+            >
+                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-gradient-to-br from-primary/20 to-secondary/20">
+                    {project.image && (
+                        <img
+                            src={project.image}
+                            alt={project.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
                     )}
                 </div>
 
-                <div className="mb-1 mt-1.5 flex min-h-[1rem] items-center">
-                    <p className="w-full truncate text-[11px] text-muted-foreground/80">
-                        {roleLabel}
-                    </p>
-                </div>
+                <div className="flex flex-1 w-full flex-col p-3.5 pb-2.5 sm:p-4 sm:pb-3">
+                    <div className="flex min-h-[2.5rem] items-center">
+                        <h3 className="line-clamp-2 w-full text-sm font-bold text-card-foreground transition-colors group-hover:text-primary">
+                            {project.title}
+                        </h3>
+                    </div>
 
-                <div className="mt-auto border-t border-border/60 pt-2.5">
-                    <div className="flex min-h-[1.25rem] items-center justify-between gap-2">
-                        <span className="inline-flex items-center rounded-full border border-secondary/30 bg-secondary/15 px-2 py-0.5 text-[10px] font-semibold text-secondary">
-                            {categoryLabel}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                    <div className="mt-0.5 flex min-h-[2.25rem] items-center">
+                        <p className="line-clamp-2 w-full text-xs leading-snug text-muted-foreground">
+                            {summary}
+                        </p>
+                    </div>
+
+                    <div className="mt-1.5 flex min-h-[1.375rem] flex-wrap items-center gap-1.5">
+                        {visibleTags.map((tag, i) => (
+                            <span
+                                key={i}
+                                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
+                            >
+                                {tag}
+                            </span>
+                        ))}
+                        {remainingTagsCount > 0 && (
+                            <span
+                                className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                title={tags.slice(MAX_TAGS).join(", ")}
+                            >
+                                +{remainingTagsCount}
+                            </span>
+                        )}
+                    </div>
+
+                    <div className="mt-1.5 flex min-h-[1rem] items-center">
+                        <p className="w-full truncate text-[11px] text-muted-foreground/80">
+                            {roleLabel}
+                        </p>
+                    </div>
+                </div>
+            </button>
+
+            <div className="mt-auto px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                <div className="border-t border-border/60 pt-2.5">
+                    <div className="flex min-h-[1.25rem] flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center rounded-full border border-secondary/30 bg-secondary/15 px-2 py-0.5 text-[10px] font-semibold text-secondary">
+                                {categoryLabel}
+                            </span>
+                            {project.slug && (
+                                <Link
+                                    to={`/my-work/${project.slug}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                                >
+                                    <FileText className="h-2.5 w-2.5 shrink-0" />
+                                    <span>Read Case Study</span>
+                                </Link>
+                            )}
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-muted-foreground">
                             <Clock className="h-3 w-3 shrink-0 text-secondary" />
                             <span>{project.period}</span>
                         </span>
                     </div>
                 </div>
             </div>
-        </button>
+        </div>
     );
 };
