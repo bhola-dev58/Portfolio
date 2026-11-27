@@ -9,6 +9,12 @@ import jsFullstackJpg from "@/assets/certificates/JavaScript Full-Stack Developm
 import linuxPng from "@/assets/certificates/Linux_mastery-certificate.png";
 import javaPdf from "@/assets/certificates/Programming In Java.pdf";
 import reactEcommercePng from "@/assets/certificates/React E-Commerce Platform Masterclass.png";
+import awsCertThumb from "@/assets/certificates/previews/aws-developer-course.jpg";
+import techsakshamThumb from "@/assets/certificates/previews/techsaksham-ai.jpg";
+import azureThumb from "@/assets/certificates/previews/azure-303.jpg";
+import mlPythonThumb from "@/assets/certificates/previews/ml-python.jpg";
+import fullstackThumb from "@/assets/certificates/previews/fullstack-mastery.jpg";
+import javaThumb from "@/assets/certificates/previews/programming-java.jpg";
 
 export interface Project {
   id: string;
@@ -70,6 +76,7 @@ export interface Certification {
   issuer: string;
   url?: string;
   verifyUrl?: string;
+  thumbnail?: string;
 }
 
 export interface Education {
@@ -541,61 +548,71 @@ export const INITIAL_CERTIFICATIONS: Certification[] = [
     name: "AWS Certified Developer – Associate (Course Completion)",
     issuer: "Infosys Springboard, Aug 2026",
     url: awsCertPdf,
-    verifyUrl: "https://verify.onwingspan.com"
+    verifyUrl: "https://verify.onwingspan.com",
+    thumbnail: awsCertThumb
   },
   {
     id: "cert-1",
     name: "React E-Commerce Platform Masterclass",
     issuer: "Scaler (2026)",
-    url: reactEcommercePng
+    url: reactEcommercePng,
+    thumbnail: reactEcommercePng
   },
   {
     id: "cert-2",
     name: "JavaScript Full-Stack Development",
     issuer: "Udemy (2025)",
-    url: jsFullstackJpg
+    url: jsFullstackJpg,
+    thumbnail: jsFullstackJpg
   },
   {
     id: "cert-3",
     name: "Full-Stack Web Development Mastery",
     issuer: "Udemy (2024)",
-    url: fullstackPdf
+    url: fullstackPdf,
+    thumbnail: fullstackThumb
   },
   {
     id: "cert-4",
     name: "Programming with Java",
     issuer: "NPTEL (2024)",
-    url: javaPdf
+    url: javaPdf,
+    thumbnail: javaThumb
   },
   {
     id: "cert-5",
     name: "Linux System Administration Mastery",
     issuer: "WsCube Tech",
-    url: linuxPng
+    url: linuxPng,
+    thumbnail: linuxPng
   },
   {
     id: "cert-6",
-    name: "AI Transformative Learning -- TechSaksham",
+    name: "AI Transformative Learning — TechSaksham",
     issuer: "Microsoft & SAP via Edunet (2025)",
-    url: techsakshamPdf
+    url: techsakshamPdf,
+    thumbnail: techsakshamThumb
   },
   {
     id: "cert-7",
     name: "Explore Machine Learning using Python",
     issuer: "Infosys Springboard (2025)",
-    url: mlPythonPdf
+    url: mlPythonPdf,
+    thumbnail: mlPythonThumb
   },
   {
     id: "cert-8",
     name: "Azure 303 for Beginners",
     issuer: "Simplilearn SkillUp",
-    url: azurePdf
+    url: azurePdf,
+    thumbnail: azureThumb
   },
   {
     id: "cert-9",
-    name: "Flipkart GRID 6.0 -- Software Development Track",
+    name: "Flipkart GRID 6.0 — Software Development Track",
     issuer: "Unstop / Flipkart (2024)",
-    url: flipkartGridJpg
+    url: flipkartGridJpg,
+    thumbnail: flipkartGridJpg
   }
 ];
 

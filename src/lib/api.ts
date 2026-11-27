@@ -316,6 +316,7 @@ function hydrateCertificationAssets(cert: Certification): Certification {
         return {
             ...cert,
             url: isPlaceholderUrl ? matched.url : cert.url,
+            thumbnail: cert.thumbnail || matched.thumbnail,
             verifyUrl:
                 cert.verifyUrl ||
                 matched.verifyUrl ||
