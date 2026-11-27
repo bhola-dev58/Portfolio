@@ -37,7 +37,7 @@ const seed = async () => {
             email_college: '',
             phone_in: '',
             phone_np: '',
-            address: 'Bengaluru, Karnataka, India (Open to Remote)',
+            address: 'Bengaluru, Karnataka, India (Open to On-site / Remote)',
             address_temp: '',
             address_perm: '',
             github: 'https://github.com/placeholder-github',

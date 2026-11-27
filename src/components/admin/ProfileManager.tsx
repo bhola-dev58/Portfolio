@@ -68,7 +68,7 @@ export const ProfileManager = () => {
                                     address_perm: val,
                                 });
                             }}
-                            placeholder="Bengaluru, Karnataka, India (Open to Remote)"
+                            placeholder="Bengaluru, Karnataka, India (Open to On-site / Remote)"
                             className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400"
                         />
                     </div>

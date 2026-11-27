@@ -6,7 +6,7 @@ const profileSchema = new mongoose.Schema({
     email_college: { type: String, default: '' },
     phone_in: { type: String, default: '' },
     phone_np: { type: String, default: '' },
-    address: { type: String, default: 'Bengaluru, Karnataka, India (Open to Remote)' },
+    address: { type: String, default: 'Bengaluru, Karnataka, India (Open to On-site / Remote)' },
     address_temp: { type: String, default: '' },
     address_perm: { type: String, default: '' },
     github: { type: String, default: '' },
