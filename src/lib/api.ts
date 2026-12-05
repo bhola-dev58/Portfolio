@@ -31,12 +31,21 @@ const authHeaders = (): HeadersInit => {
     return headers;
 };
 
-// Generic fetch wrapper
+const DEFAULT_GET_TIMEOUT_MS = 3500;
+
+// Generic fetch wrapper with fail-fast timeout on public GET requests
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<{ data: T | null; error: string | null }> {
+    const method = (options?.method || 'GET').toUpperCase();
+    const controller = !options?.signal && method === 'GET' ? new AbortController() : null;
+    const timeoutId = controller
+        ? setTimeout(() => controller.abort(), DEFAULT_GET_TIMEOUT_MS)
+        : null;
+
     try {
         const res = await fetch(`${API_BASE}${endpoint}`, {
             headers: authHeaders(),
             ...options,
+            signal: options?.signal ?? controller?.signal,
         });
         const json = await res.json();
         if (!res.ok) {
@@ -44,7 +53,9 @@ async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<{ d
         }
         return { data: json.data ?? json, error: null };
     } catch (err: any) {
-        return { data: null, error: err.message || 'Network error' };
+        return { data: null, error: err?.name === 'AbortError' ? 'Request timed out' : (err.message || 'Network error') };
+    } finally {
+        if (timeoutId !== null) clearTimeout(timeoutId);
     }
 }
 
@@ -261,8 +272,12 @@ export function useProjectBySlug(slug?: string) {
             }
             return hydrateProjectAssets(data as Project);
         },
+        initialData: () => {
+            if (!slug) return undefined;
+            return INITIAL_PROJECTS.find(p => p.slug === slug || p.id === slug);
+        },
         enabled: Boolean(slug),
-        staleTime: 1000 * 60 * 5,
+        staleTime: 1000 * 60 * 10,
     });
 }
 

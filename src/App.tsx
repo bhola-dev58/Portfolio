@@ -7,6 +7,7 @@ import { Suspense, lazy, useEffect } from "react";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
+import ProjectDetailPage from "./pages/ProjectDetailPage";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Lazy Load Pages
@@ -16,7 +17,6 @@ const InternshipPage = lazy(() => import("./pages/InternshipPage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const SectionCardsPage = lazy(() => import("./pages/SectionCardsPage"));
 const MyWorkPage = lazy(() => import("./pages/MyWorkPage"));
-const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -29,7 +29,14 @@ const PageLoader = () => (
   </div>
 );
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const App = () => {
 

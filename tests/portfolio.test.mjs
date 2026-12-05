@@ -152,4 +152,17 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     assert.equal(initialData.includes("AI Integration"), false, "Filler 'AI Integration' should be removed from skills");
     assert.ok(skillsSrc.includes("Core CS:"), "Skills section must render Core CS fundamentals strip");
   });
+
+  it("hydrates case study routes synchronously with initialData and fail-fast GET timeout", () => {
+    const apiSrc = readSrc("src/lib/api.ts");
+    const appSrc = readSrc("src/App.tsx");
+    assert.ok(apiSrc.includes("DEFAULT_GET_TIMEOUT_MS"), "api.ts must enforce a GET request timeout");
+    assert.ok(apiSrc.includes("AbortController"), "api.ts must abort slow public GET requests");
+    const bySlugMatch = apiSrc.slice(apiSrc.indexOf("export function useProjectBySlug"));
+    assert.ok(bySlugMatch.includes("initialData:"), "useProjectBySlug must provide synchronous initialData");
+    assert.ok(
+      appSrc.includes('import ProjectDetailPage from "./pages/ProjectDetailPage"'),
+      "App.tsx should eagerly bundle ProjectDetailPage for instant case study navigation"
+    );
+  });
 });

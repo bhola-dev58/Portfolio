@@ -126,7 +126,21 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
   );
   const { data: allProjects = [] } = useProjects();
 
-  const project = previewProject || fetchedProject;
+  const cachedProject = useMemo(
+    () =>
+      slug
+        ? allProjects.find((p) => p.slug === slug || p.id === slug)
+        : undefined,
+    [allProjects, slug]
+  );
+
+  const project = previewProject || fetchedProject || cachedProject;
+
+  useEffect(() => {
+    if (!previewProject) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [slug, previewProject]);
 
   const defaultImage =
     "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
@@ -683,7 +697,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
     };
   }, [allProjects, project, previewProject]);
 
-  if (isLoading && !previewProject) {
+  if (isLoading && !project) {
     return (
       <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center space-y-4">
         <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
