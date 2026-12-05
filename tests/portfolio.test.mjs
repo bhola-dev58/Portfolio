@@ -7,10 +7,21 @@ const ROOT = process.cwd();
 const readSrc = (relPath) => fs.readFileSync(path.join(ROOT, relPath), "utf8");
 
 describe("Portfolio Core Integrity & URL Route Checks", () => {
+  const readProjectModules = () => {
+    const dir = path.join(ROOT, "src/data/projects");
+    if (!fs.existsSync(dir)) return "";
+    return fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => fs.readFileSync(path.join(dir, f), "utf8"))
+      .join("\n");
+  };
+
   it("resolves all imported binary assets (profile photo, resume PDF, 10 certificates)", () => {
     const initialData = readSrc("src/lib/initialData.ts");
+    const projectModules = readProjectModules();
     const hero = readSrc("src/components/Hero.tsx");
-    const combined = `${initialData}\n${hero}`;
+    const combined = `${initialData}\n${projectModules}\n${hero}`;
 
     const importRegex = /from\s+["']@\/assets\/([^"']+)["']/g;
     const matches = [...combined.matchAll(importRegex)];
@@ -47,7 +58,7 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
   });
 
   it("registers all 7 portfolio project slugs and documentation components", () => {
-    const initialData = readSrc("src/lib/initialData.ts");
+    const combinedProjects = `${readSrc("src/lib/initialData.ts")}\n${readProjectModules()}`;
     const expectedSlugs = [
       "brain-tumor-xai",
       "trustmoss",
@@ -59,8 +70,8 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     ];
     for (const slug of expectedSlugs) {
       assert.ok(
-        initialData.includes(`slug: "${slug}"`),
-        `Project slug missing from src/lib/initialData.ts: ${slug}`
+        combinedProjects.includes(`slug: "${slug}"`),
+        `Project slug missing from project modules: ${slug}`
       );
     }
 
@@ -103,9 +114,9 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
   });
 
   it("contains valid external URLs across projects and certifications", () => {
-    const initialData = readSrc("src/lib/initialData.ts");
-    const urlMatches = [...initialData.matchAll(/https?:\/\/[^\s"'`]+/g)].map((m) => m[0]);
-    assert.ok(urlMatches.length >= 10, "Expected project/profile HTTPS URLs in initialData.ts");
+    const combined = `${readSrc("src/lib/initialData.ts")}\n${readProjectModules()}`;
+    const urlMatches = [...combined.matchAll(/https?:\/\/[^\s"'`]+/g)].map((m) => m[0]);
+    assert.ok(urlMatches.length >= 10, "Expected project/profile HTTPS URLs in initialData/projects");
     for (const url of urlMatches) {
       assert.doesNotThrow(() => new URL(url), `Malformed URL: ${url}`);
     }
@@ -165,5 +176,38 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
       appSrc.includes('import ProjectDetailPage from "./pages/ProjectDetailPage"'),
       "App.tsx should eagerly bundle ProjectDetailPage for instant case study navigation"
     );
+  });
+
+  it("includes reusable storytelling components and structured project journeys", () => {
+    for (const componentPath of [
+      "src/components/docs/StoryPlaceholder.tsx",
+      "src/components/docs/StoryTimeline.tsx",
+      "src/components/docs/ChallengeCaseList.tsx",
+      "src/components/docs/ArchitectureDeepDive.tsx",
+      "src/components/docs/ImplementationStatusMatrix.tsx",
+      "src/components/docs/InterviewPrepPanel.tsx",
+      "src/types/project.ts",
+      "src/data/projects/index.ts",
+    ]) {
+      assert.ok(fs.existsSync(path.join(ROOT, componentPath)), `Missing storytelling module: ${componentPath}`);
+    }
+
+    const detailPage = readSrc("src/pages/ProjectDetailPage.tsx");
+    for (const sectionId of [
+      "overview",
+      "beginning",
+      "problem-statement",
+      "research-planning",
+      "development-journey",
+      "technical-challenges",
+      "learning-resources",
+      "architecture-deep-dive",
+      "results-implementation",
+      "hands-on-experience",
+      "reflection",
+      "interview-prep",
+    ]) {
+      assert.ok(detailPage.includes(`id: "${sectionId}"`), `ProjectDetailPage missing section id: ${sectionId}`);
+    }
   });
 });

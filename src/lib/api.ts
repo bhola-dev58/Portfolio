@@ -234,10 +234,11 @@ function hydrateProjectAssets(project: Project): Project {
     const hasPlaceholderImage =
         !project.image || project.image.includes('images.unsplash.com');
 
-    if (matched && hasPlaceholderImage && matched.image) {
+    if (matched) {
         return {
+            ...matched,
             ...project,
-            image: matched.image,
+            image: hasPlaceholderImage && matched.image ? matched.image : project.image,
         };
     }
 

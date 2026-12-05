@@ -5,7 +5,14 @@ import { Project } from "@/lib/initialData";
 import SEO from "@/components/SEO";
 import { DocLayout } from "@/components/docs/DocLayout";
 import { TocSectionItem } from "@/components/docs/TableOfContents";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { StoryPlaceholder } from "@/components/docs/StoryPlaceholder";
+import { isTodoText } from "@/types/project";
+import { StoryTimeline } from "@/components/docs/StoryTimeline";
+import { ChallengeCaseList } from "@/components/docs/ChallengeCaseList";
+import { ArchitectureDeepDive } from "@/components/docs/ArchitectureDeepDive";
+import { ImplementationStatusMatrix } from "@/components/docs/ImplementationStatusMatrix";
+import { InterviewPrepPanel } from "@/components/docs/InterviewPrepPanel";
+import { ArrowLeft, ArrowRight, ExternalLink, Users, User } from "lucide-react";
 
 interface ProjectDetailPageProps {
   previewProject?: Project | null;
@@ -22,6 +29,29 @@ interface DocSection {
   title: string;
   content?: ReactNode;
   subsections?: DocSubsection[];
+}
+
+function renderListItem(rawLine: string, key: number) {
+  const cleaned = rawLine
+    .replace(/^[•\-▸\s]+/, "")
+    .replace(/^\d+\.\s*/, "")
+    .replace(/^\(\d+\)\s*/, "");
+
+  const splitMatch = cleaned.match(/^([^:—]+)([:—])\s*(.*)$/);
+  if (splitMatch) {
+    const [, title, sep, desc] = splitMatch;
+    return (
+      <li key={key}>
+        <strong className="font-semibold text-foreground">
+          {title}
+          {sep}
+        </strong>{" "}
+        <span>{desc}</span>
+      </li>
+    );
+  }
+
+  return <li key={key}>{cleaned}</li>;
 }
 
 /** Renders structured multi-paragraph and list text cleanly using semantic HTML (<p>, <ul>, <ol>). */
@@ -44,7 +74,6 @@ const ArticleProse = ({ content }: { content?: string }) => {
         const isBulletList = lines.length > 0 && lines.every((l) => /^[•\-▸]/.test(l));
         const isOrderedList = lines.length > 0 && lines.every((l) => /^(\d+\.|\(\d+\))/.test(l));
 
-        // Handle lead sentence followed by list lines in the same paragraph block
         const listStartIdx = lines.findIndex((l) => /^[•\-▸]|\d+\.|\(\d+\)/.test(l));
         if (!isBulletList && !isOrderedList && listStartIdx > 0) {
           const leadText = lines.slice(0, listStartIdx).join(" ");
@@ -88,35 +117,6 @@ const ArticleProse = ({ content }: { content?: string }) => {
   );
 };
 
-function renderListItem(rawLine: string, key: number) {
-  const cleaned = rawLine
-    .replace(/^[•\-▸\s]+/, "")
-    .replace(/^\d+\.\s*/, "")
-    .replace(/^\(\d+\)\s*/, "");
-
-  const splitMatch = cleaned.match(/^([^:—]+)([:—])\s*(.*)$/);
-  if (splitMatch) {
-    const [, title, sep, desc] = splitMatch;
-    return (
-      <li key={key}>
-        <strong className="font-semibold text-foreground">
-          {title}
-          {sep}
-        </strong>{" "}
-        <span>{desc}</span>
-      </li>
-    );
-  }
-
-  return <li key={key}>{cleaned}</li>;
-}
-
-const TodoPlaceholder = ({ label }: { label: string }) => (
-  <span className="inline-block font-mono text-xs px-2 py-0.5 rounded bg-muted text-foreground/80">
-    {label}
-  </span>
-);
-
 export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -145,7 +145,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
   const defaultImage =
     "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
 
-  // Build single-source-of-truth sections array for both sidebar ToC and article content
+  // Build single-source-of-truth sections array for both sidebar ToC and article content (Sections A–L)
   const sections: DocSection[] = useMemo(() => {
     if (!project) return [];
 
@@ -153,270 +153,475 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
     const isTrustMoss = project.slug === "trustmoss";
     const list: DocSection[] = [];
 
-    // 1. Overview
-    if (project.description) {
+    // A. Overview & Team Context (complementing the header Project Introduction)
+    if (project.description || project.teamContext) {
       list.push({
         id: "overview",
-        title: "Overview",
+        title: "Overview & Scope",
         content: (
           <div className="space-y-4">
-            <ArticleProse content={project.description} />
+            {project.description && <ArticleProse content={project.description} />}
+
             {isBrainTumorXai && (
               <blockquote className="border-l-4 border-primary pl-4 italic text-foreground/90 my-4">
                 Designed for clinical safety and auditability: combines 98.88% diagnostic classification on BraTS 2019 with anatomical tissue-gated saliency so clinicians never rely on skull-edge artifacts.
               </blockquote>
             )}
-          </div>
-        ),
-      });
-    }
 
-    // 2. Problem Statement
-    if (project.problem && project.problem.trim()) {
-      list.push({
-        id: "problem-statement",
-        title: "Problem Statement",
-        content: (
-          <div className="space-y-4">
-            <ArticleProse content={project.problem} />
-          </div>
-        ),
-      });
-    }
+            {project.teamContext && (
+              <div className="rounded-xl border border-border/70 bg-card/60 p-4 space-y-2.5">
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+                  {project.teamContext.mode === "Team" ? (
+                    <Users className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <User className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>
+                    {project.teamContext.mode === "Team"
+                      ? "Collaborative Team Project — My Individual Scope"
+                      : "Solo End-to-End Build"}
+                  </span>
+                </p>
 
-    // 3. Dataset (explicit section for ML projects like BrainTumorXAI)
-    if (isBrainTumorXai) {
-      list.push({
-        id: "dataset",
-        title: "Dataset",
-        content: (
-          <div className="space-y-4">
-            <p className="text-base leading-7 text-foreground/90">
-              Evaluated on the benchmark <strong className="font-semibold text-foreground">BraTS 2019</strong> brain MRI dataset across four diagnostic classes: Glioma, Meningioma, Pituitary Tumor, and No Tumor.
-            </p>
-            <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
-              <li>
-                <strong className="font-semibold text-foreground">Validation Cohort:</strong> 1,269 isolated validation MRI scans.
-              </li>
-              <li>
-                <strong className="font-semibold text-foreground">Preprocessing Pipeline:</strong> Min-max intensity normalization paired with dynamic Otsu contour isolation to remove non-brain cranial tissue.
-              </li>
-              <li>
-                <strong className="font-semibold text-foreground">Training / Test Split Breakdown:</strong>{" "}
-                <TodoPlaceholder label="TODO: add training & test split counts" />
-              </li>
-              <li>
-                <strong className="font-semibold text-foreground">Class Distribution & Input Resolution:</strong>{" "}
-                <TodoPlaceholder label="TODO: add per-class MRI counts and input tensor resolution" />
-              </li>
-            </ul>
-          </div>
-        ),
-      });
-    }
+                {project.teamContext.collaborators &&
+                  project.teamContext.collaborators.length > 0 && (
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                      <strong className="text-foreground">Collaborators:</strong>{" "}
+                      {project.teamContext.collaborators.join(" · ")}
+                    </p>
+                  )}
 
-    // 4. Methodology (h3 per model for BrainTumorXAI; Approach + Architecture subsections for all others)
-    if (isBrainTumorXai) {
-      list.push({
-        id: "methodology",
-        title: "Methodology",
-        content: (
-          <div className="space-y-4">
-            <ArticleProse content={project.approach} />
-            {project.architecture && (
-              <div className="pt-2">
-                <ArticleProse content={project.architecture} />
+                {project.teamContext.myContributions &&
+                  project.teamContext.myContributions.length > 0 && (
+                    <div className="space-y-2">
+                      {project.teamContext.myContributions.map((item, idx) =>
+                        isTodoText(item) ? (
+                          <StoryPlaceholder
+                            key={idx}
+                            label="Individual vs. Team Contributions Needed"
+                            text={item}
+                          />
+                        ) : (
+                          <p key={idx} className="text-sm text-foreground/90 leading-relaxed">
+                            • {item}
+                          </p>
+                        )
+                      )}
+                    </div>
+                  )}
               </div>
             )}
           </div>
         ),
-        subsections: [
+      });
+    }
+
+    // B. The Beginning – How It Started
+    const beg = project.beginning;
+    list.push({
+      id: "beginning",
+      title: "The Beginning — How It Started",
+      content: (
+        <div className="space-y-4">
+          {beg?.origin ? (
+            isTodoText(beg.origin) ? (
+              <StoryPlaceholder label="Personal Origin Story Needed" text={beg.origin} />
+            ) : (
+              <p className="text-base leading-7 text-foreground/90">{beg.origin}</p>
+            )
+          ) : (
+            <StoryPlaceholder
+              label="Personal Origin Story Needed"
+              text={`Add in your own words how ${project.title} originated and what sparked your interest.`}
+            />
+          )}
+
+          {beg?.inspiration &&
+            (isTodoText(beg.inspiration) ? (
+              <StoryPlaceholder label="Personal Inspiration Needed" text={beg.inspiration} />
+            ) : (
+              <p className="text-base leading-7 text-foreground/90">
+                <strong className="font-semibold text-foreground">What inspired me:</strong>{" "}
+                {beg.inspiration}
+              </p>
+            ))}
+
+          {beg?.initialGoal && (
+            <p className="text-base leading-7 text-foreground/90">
+              <strong className="font-semibold text-foreground">Initial goal:</strong>{" "}
+              {beg.initialGoal}
+            </p>
+          )}
+
+          {beg?.expectations && (
+            <p className="text-base leading-7 text-foreground/90">
+              <strong className="font-semibold text-foreground">Early expectations vs. reality:</strong>{" "}
+              {beg.expectations}
+            </p>
+          )}
+        </div>
+      ),
+    });
+
+    // C. The Problem – Why I Built It
+    if (project.problem || project.problemAnalysis) {
+      const pa = project.problemAnalysis;
+      list.push({
+        id: "problem-statement",
+        title: "The Problem — Why I Built It",
+        content: (
+          <div className="space-y-4">
+            {project.problem && <ArticleProse content={project.problem} />}
+            {pa?.whoExperiencesIt && (
+              <p className="text-base leading-7 text-foreground/90">
+                <strong className="font-semibold text-foreground">Who experiences this:</strong>{" "}
+                {pa.whoExperiencesIt}
+              </p>
+            )}
+            {pa?.whyItMatters && (
+              <p className="text-base leading-7 text-foreground/90">
+                <strong className="font-semibold text-foreground">Why solving it matters:</strong>{" "}
+                {pa.whyItMatters}
+              </p>
+            )}
+            {pa?.existingLimitations && pa.existingLimitations.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-foreground">Limitations of Existing Approaches</p>
+                <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90">
+                  {pa.existingLimitations.map((lim, i) => (
+                    <li key={i}>{lim}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ),
+      });
+    }
+
+    // D. Research and Planning – Before Writing Code (+ Dataset when BrainTumorXAI)
+    const rp = project.researchAndPlanning;
+    if (rp || isBrainTumorXai) {
+      const subItems: DocSubsection[] = [];
+
+      if (isBrainTumorXai) {
+        subItems.push({
+          id: "dataset",
+          title: "Dataset & Validation Split",
+          content: (
+            <div className="space-y-3">
+              <p className="text-base leading-7 text-foreground/90">
+                Evaluated on the benchmark <strong className="font-semibold text-foreground">BraTS 2019</strong> brain MRI dataset across four diagnostic classes: Glioma, Meningioma, Pituitary Tumor, and No Tumor (1,269 isolated validation MRI scans).
+              </p>
+              <StoryPlaceholder
+                label="Per-Class Counts & Tensor Specs Needed"
+                text="Add exact training/validation split counts per tumor class and input tensor resolution from your Kaggle notebook."
+              />
+            </div>
+          ),
+        });
+      }
+
+      if (rp?.researchedConcepts && rp.researchedConcepts.length > 0) {
+        subItems.push({
+          id: "researched-concepts",
+          title: "Concepts Researched Before Coding",
+          content: (
+            <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90">
+              {rp.researchedConcepts.map((c, idx) => (
+                <li key={idx}>{c}</li>
+              ))}
+            </ul>
+          ),
+        });
+      }
+
+      if (rp?.stackDecisions && rp.stackDecisions.length > 0) {
+        subItems.push({
+          id: "stack-decisions",
+          title: "Technology Selection & Alternatives",
+          content: (
+            <div className="overflow-x-auto border border-border rounded-lg">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="bg-muted/50 border-b border-border">
+                  <tr>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Technology</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Why Selected</th>
+                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Alternative Considered</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {rp.stackDecisions.map((sd, idx) => (
+                    <tr key={idx}>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground align-top whitespace-nowrap">
+                        {sd.tech}
+                      </th>
+                      <td className="py-3 px-4 text-foreground/90 align-top">{sd.reason}</td>
+                      <td className="py-3 px-4 text-muted-foreground align-top">
+                        {sd.alternativeConsidered || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ),
+        });
+      }
+
+      if (rp?.roadmap && rp.roadmap.length > 0) {
+        subItems.push({
+          id: "initial-roadmap",
+          title: "Initial Development Roadmap",
+          content: (
+            <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90">
+              {rp.roadmap.map((step, idx) => (
+                <li key={idx}>{step}</li>
+              ))}
+            </ul>
+          ),
+        });
+      }
+
+      if (subItems.length > 0) {
+        list.push({
+          id: "research-planning",
+          title: "Research & Planning",
+          subsections: subItems,
+        });
+      }
+    }
+
+    // E. Development Journey – How I Built It
+    if ((project.developmentJourney && project.developmentJourney.length > 0) || project.approach || isBrainTumorXai) {
+      const journeySubs: DocSubsection[] = [];
+
+      if (isBrainTumorXai) {
+        journeySubs.push(
           {
             id: "model-convnext",
             title: "ConvNeXt-Small",
             content: (
-              <div className="space-y-2">
-                <p className="text-base leading-7 text-foreground/90">
-                  Assigned the primary <strong className="font-semibold text-foreground">39%</strong> ensemble voting weight after Nelder-Mead simplex optimization. Captures modern spatial convolutional patch representations across tumor texture boundaries.
-                </p>
-                <p className="text-sm text-foreground/80">
-                  Backbone hyperparameters & training schedule: <TodoPlaceholder label="TODO: add learning rate, epochs, and batch size" />
-                </p>
-              </div>
+              <p className="text-base leading-7 text-foreground/90">
+                Modern spatial convolutional backbone capturing tumor texture boundaries across BraTS slices. Configured alongside InceptionV3 and DenseNet121 in soft-voting calibration.
+              </p>
             ),
           },
           {
             id: "model-inception",
             title: "InceptionV3",
             content: (
-              <div className="space-y-2">
-                <p className="text-base leading-7 text-foreground/90">
-                  Assigned a <strong className="font-semibold text-foreground">32%</strong> ensemble voting weight. Provides multi-scale spatial receptive fields capable of capturing varying lesion sizes across axial, coronal, and sagittal MRI slices.
-                </p>
-                <p className="text-sm text-foreground/80">
-                  Fine-tuned layer configuration: <TodoPlaceholder label="TODO: add frozen vs unfrozen layer count" />
-                </p>
-              </div>
+              <p className="text-base leading-7 text-foreground/90">
+                Multi-scale receptive field extractor capturing varying lesion extents across axial, coronal, and sagittal MRI projections.
+              </p>
             ),
           },
           {
             id: "model-densenet",
             title: "DenseNet121",
             content: (
-              <div className="space-y-2">
-                <p className="text-base leading-7 text-foreground/90">
-                  Assigned a <strong className="font-semibold text-foreground">29%</strong> ensemble voting weight and serves as the primary feature extraction backbone for Brain-Masked Grad-CAM++ gradient computation via dense layer-wise feature reuse.
-                </p>
-                <p className="text-sm text-foreground/80">
-                  Feature target layer details: <TodoPlaceholder label="TODO: add target convolutional layer name" />
-                </p>
-              </div>
+              <p className="text-base leading-7 text-foreground/90">
+                Dense feature-reuse architecture serving as the primary XAI gradient target backbone for Brain-Masked Grad-CAM++.
+              </p>
             ),
-          },
-        ],
-      });
-    } else if (project.approach || project.architecture || project.architectureImage) {
-      const subItems: DocSubsection[] = [];
-      if (project.approach && project.approach.trim()) {
-        subItems.push({
+          }
+        );
+      } else if (project.approach && project.approach.trim()) {
+        journeySubs.push({
           id: "methodology-approach",
           title: "Engineering Approach",
           content: <ArticleProse content={project.approach} />,
         });
       }
-      if ((project.architecture && project.architecture.trim()) || project.architectureImage) {
-        subItems.push({
-          id: "methodology-architecture",
-          title: "System Architecture",
-          content: (
-            <div className="space-y-4">
-              {project.architecture && <ArticleProse content={project.architecture} />}
-              {project.architectureImage && (
-                <figure className="my-4 border border-border rounded-lg overflow-hidden">
-                  <img
-                    src={project.architectureImage}
-                    alt={`${project.title} architecture diagram`}
-                    width={1200}
-                    height={675}
-                    loading="lazy"
-                    className="w-full h-auto object-contain max-h-[480px]"
-                  />
-                  <figcaption className="px-4 py-2 text-xs text-muted-foreground bg-muted/30">
-                    System architecture overview for {project.title}.
-                  </figcaption>
-                </figure>
-              )}
-            </div>
-          ),
-        });
-      }
 
       list.push({
-        id: "methodology",
-        title: "Methodology",
-        subsections: subItems,
+        id: "development-journey",
+        title: "Development Journey",
+        content: project.developmentJourney ? (
+          <StoryTimeline stages={project.developmentJourney} />
+        ) : undefined,
+        subsections: journeySubs.length > 0 ? journeySubs : undefined,
       });
     }
 
-    // 5. Explainability (XAI) Approach (BrainTumorXAI) or Key Features (all projects)
-    if (isBrainTumorXai) {
+    // F. Technical Challenges – Where I Got Stuck
+    if (
+      (project.technicalChallenges && project.technicalChallenges.length > 0) ||
+      project.challenges ||
+      project.solutions
+    ) {
       list.push({
-        id: "explainability-xai",
-        title: "Explainability (XAI) Approach",
+        id: "technical-challenges",
+        title: "Technical Challenges — Where I Got Stuck",
+        content:
+          project.technicalChallenges && project.technicalChallenges.length > 0 ? (
+            <ChallengeCaseList challenges={project.technicalChallenges} />
+          ) : (
+            <div className="space-y-4">
+              {project.challenges && <ArticleProse content={project.challenges} />}
+              {project.solutions && <ArticleProse content={project.solutions} />}
+            </div>
+          ),
+      });
+    }
+
+    // G. Learning & Research Resources
+    list.push({
+      id: "learning-resources",
+      title: "Learning & Research Resources",
+      content: (
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            I use official documentation, community issues, tutorials, and AI coding assistants transparently to inspect unfamiliar APIs and debug errors—then evaluate, adapt, implement, and test every change myself against actual project requirements.
+          </p>
+
+          {project.learningResources && project.learningResources.length > 0 ? (
+            <div className="space-y-2.5">
+              {project.learningResources.map((res, idx) =>
+                isTodoText(res.howUsed) ? (
+                  <StoryPlaceholder
+                    key={idx}
+                    label={res.name}
+                    text={res.howUsed}
+                  />
+                ) : (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-border/70 bg-card/60 px-4 py-3 space-y-1"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-semibold text-secondary">
+                        {res.kind}
+                      </span>
+                      <span className="text-sm font-bold text-foreground">{res.name}</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground/85">{res.howUsed}</p>
+                  </div>
+                )
+              )}
+            </div>
+          ) : (
+            <StoryPlaceholder
+              label="Learning Resources Needed"
+              text={`List the official docs, YouTube tutorials, GitHub issues, or AI tools you used while building ${project.title}.`}
+            />
+          )}
+        </div>
+      ),
+    });
+
+    // H. Architecture & Technical Deep Dive
+    const techItems =
+      project.technologies && project.technologies.length > 0
+        ? project.technologies
+        : project.tags || [];
+    if (project.architectureDeepDive || project.architecture || techItems.length > 0 || isBrainTumorXai) {
+      const deepDiveData = project.architectureDeepDive || {
+        overview: project.architecture,
+      };
+      list.push({
+        id: "architecture-deep-dive",
+        title: "Architecture & Technical Deep Dive",
         content: (
-          <div className="space-y-4">
-            <p className="text-base leading-7 text-foreground/90">
-              Standard Grad-CAM visualizations often attribute high importance to cranial bone structures outside the brain parenchyma. BrainTumorXAI addresses this via <strong className="font-semibold text-foreground">Brain-Masked Grad-CAM++</strong>: second-order spatial gradients are computed and multiplicatively gated using dynamic Otsu contour tissue masks (Hadamard gating), eliminating 100% of skull-edge leakage.
-            </p>
-            <pre className="p-4 rounded-lg border border-border bg-muted/40 overflow-x-auto text-sm font-mono leading-relaxed text-foreground">
-              <code>{`# Anatomical Hadamard Gating\nbrain_mask = dynamic_otsu_contour(mri_slice)\nsaliency_map = relu(grad_cam_plus_plus(densenet121, mri_slice))\nanatomical_xai = saliency_map * brain_mask`}</code>
-            </pre>
-            {(project.keyFeatures || project.highlights) && (
-              <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
-                {(project.keyFeatures || project.highlights || []).map((feat, idx) =>
-                  renderListItem(feat, idx)
-                )}
-              </ul>
+          <div className="space-y-6">
+            <ArchitectureDeepDive data={deepDiveData} />
+
+            {!project.architectureDeepDive && project.architecture && (
+              <ArticleProse content={project.architecture} />
+            )}
+
+            {isBrainTumorXai && (
+              <pre className="p-4 rounded-lg border border-border bg-muted/40 overflow-x-auto text-sm font-mono leading-relaxed text-foreground">
+                <code>{`# Anatomical Hadamard Gating\nbrain_mask = dynamic_otsu_contour(mri_slice)\nsaliency_map = relu(grad_cam_plus_plus(densenet121, mri_slice))\nanatomical_xai = saliency_map * brain_mask`}</code>
+              </pre>
+            )}
+
+            {project.architectureImage && (
+              <figure className="my-4 border border-border rounded-lg overflow-hidden">
+                <img
+                  src={project.architectureImage}
+                  alt={`${project.title} architecture diagram`}
+                  width={1200}
+                  height={675}
+                  loading="lazy"
+                  className="w-full h-auto object-contain max-h-[480px]"
+                />
+                <figcaption className="px-4 py-2 text-xs text-muted-foreground bg-muted/30">
+                  System architecture overview for {project.title}.
+                </figcaption>
+              </figure>
+            )}
+
+            {techItems.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <h3 className="text-lg font-semibold text-foreground">Technology Stack</h3>
+                <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base leading-7 text-foreground/90 columns-1 sm:columns-2">
+                  {techItems.map((tech, idx) => (
+                    <li key={idx} className="break-inside-avoid">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         ),
       });
-    } else if (
-      (project.keyFeatures && project.keyFeatures.length > 0) ||
-      (project.highlights && project.highlights.length > 0)
-    ) {
-      const items = project.keyFeatures?.length ? project.keyFeatures : project.highlights || [];
-      list.push({
-        id: "key-features",
-        title: "Key Features",
-        content: (
-          <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
-            {items.map((feat, idx) => renderListItem(feat, idx))}
-          </ul>
-        ),
-      });
     }
 
-    // 6. Results (Comparison Table for BrainTumorXAI & TrustMoss benchmarks + Prose)
-    if (isBrainTumorXai) {
+    // I. Results & Implementation
+    if (project.implementationStatus || project.results || isBrainTumorXai || isTrustMoss) {
       list.push({
-        id: "results",
-        title: "Results",
+        id: "results-implementation",
+        title: "Results & Implementation Status",
         content: (
           <div className="space-y-6">
-            <div className="overflow-x-auto border border-border rounded-lg">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead className="bg-muted/50 border-b border-border">
-                  <tr>
-                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Model</th>
-                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Accuracy</th>
-                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Precision</th>
-                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">Recall</th>
-                    <th scope="col" className="py-3 px-4 font-semibold text-foreground">F1</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  <tr>
-                    <th scope="row" className="py-3 px-4 font-medium text-foreground">ConvNeXt-Small (39% weight)</th>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="py-3 px-4 font-medium text-foreground">InceptionV3 (32% weight)</th>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="py-3 px-4 font-medium text-foreground">DenseNet121 (29% weight)</th>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add accuracy" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add precision" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add recall" /></td>
-                    <td className="py-3 px-4"><TodoPlaceholder label="TODO: add F1" /></td>
-                  </tr>
-                  <tr className="bg-primary/5 font-semibold">
-                    <th scope="row" className="py-3 px-4 text-foreground">Heterogeneous Tri-Ensemble (10-Pass TTA)</th>
-                    <td className="py-3 px-4 text-primary">98.88%</td>
-                    <td className="py-3 px-4 text-primary">98.85%</td>
-                    <td className="py-3 px-4 text-primary">98.80%</td>
-                    <td className="py-3 px-4 text-primary">98.75%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            {project.results && <ArticleProse content={project.results} />}
-          </div>
-        ),
-      });
-    } else if (project.results && project.results.trim()) {
-      list.push({
-        id: "results",
-        title: "Results",
-        content: (
-          <div className="space-y-6">
+            {isBrainTumorXai && (
+              <div className="overflow-x-auto border border-border rounded-lg">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead className="bg-muted/50 border-b border-border">
+                    <tr>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Model</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Accuracy</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Precision</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">Recall</th>
+                      <th scope="col" className="py-3 px-4 font-semibold text-foreground">F1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">ConvNeXt-Small</th>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: individual accuracy]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: precision]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: recall]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: F1]</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">InceptionV3</th>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: individual accuracy]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: precision]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: recall]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: F1]</td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="py-3 px-4 font-medium text-foreground">DenseNet121</th>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: individual accuracy]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: precision]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: recall]</td>
+                      <td className="py-3 px-4 text-xs text-muted-foreground">[TODO: F1]</td>
+                    </tr>
+                    <tr className="bg-primary/5 font-semibold">
+                      <th scope="row" className="py-3 px-4 text-foreground">Heterogeneous Tri-Ensemble (10-Pass TTA)</th>
+                      <td className="py-3 px-4 text-primary">98.88%</td>
+                      <td className="py-3 px-4 text-primary">98.85%</td>
+                      <td className="py-3 px-4 text-primary">98.80%</td>
+                      <td className="py-3 px-4 text-primary">98.75%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+
             {isTrustMoss && (
               <div className="overflow-x-auto border border-border rounded-lg">
                 <table className="w-full text-left border-collapse text-sm">
@@ -457,96 +662,99 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
                 </table>
               </div>
             )}
-            <ArticleProse content={project.results} />
+
+            {project.implementationStatus && (
+              <ImplementationStatusMatrix status={project.implementationStatus} />
+            )}
+
+            {project.results && <ArticleProse content={project.results} />}
           </div>
         ),
       });
     }
 
-    // 7. Tech Stack
-    const techItems =
-      project.technologies && project.technologies.length > 0
-        ? project.technologies
-        : project.tags || [];
-    if (techItems.length > 0) {
+    // J. Hands-on Experience – What I Gained
+    if (project.learnings || (project.handsOnExperience && project.handsOnExperience.length > 0)) {
       list.push({
-        id: "tech-stack",
-        title: "Tech Stack",
+        id: "hands-on-experience",
+        title: "Hands-On Experience — What I Gained",
         content: (
           <div className="space-y-4">
-            <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90 columns-1 sm:columns-2">
-              {techItems.map((tech, idx) => (
-                <li key={idx} className="break-inside-avoid">
-                  {tech}
-                </li>
-              ))}
-            </ul>
+            {project.learnings && <ArticleProse content={project.learnings} />}
+            {project.handsOnExperience && project.handsOnExperience.length > 0 && (
+              <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
+                {project.handsOnExperience.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            )}
           </div>
         ),
       });
     }
 
-    // 8. Challenges & Learnings (with h3 subsections)
-    const hasChallenges = Boolean(project.challenges && project.challenges.trim());
-    const hasSolutions = Boolean(project.solutions && project.solutions.trim());
-    const hasLearnings = Boolean(project.learnings && project.learnings.trim());
-    if (hasChallenges || hasSolutions || hasLearnings) {
-      const challengeSubs: DocSubsection[] = [];
-      if (hasChallenges || hasSolutions) {
-        challengeSubs.push({
-          id: "challenges-and-solutions",
-          title: "Technical Challenges & Solutions",
-          content: (
-            <div className="space-y-4">
-              {hasChallenges && <ArticleProse content={project.challenges} />}
-              {hasSolutions && <ArticleProse content={project.solutions} />}
-            </div>
-          ),
-        });
-      }
-      if (hasLearnings) {
-        challengeSubs.push({
-          id: "key-learnings",
-          title: "Key Learnings",
-          content: <ArticleProse content={project.learnings} />,
-        });
-      }
-
-      list.push({
-        id: "challenges-and-learnings",
-        title: "Challenges & Learnings",
-        subsections: challengeSubs,
-      });
-    }
-
-    // 9. Future Work
+    // K. Reflection – What I Would Improve
+    const ref = project.reflection;
     list.push({
-      id: "future-work",
-      title: "Future Work",
-      content: isBrainTumorXai ? (
-        <ul className="list-disc pl-6 space-y-2 text-base leading-7 text-foreground/90">
-          <li>
-            Multi-center external clinical dataset validation:{" "}
-            <TodoPlaceholder label="TODO: add external validation plan & IRB target" />
-          </li>
-          <li>
-            3D volumetric NIfTI / DICOM series inference support:{" "}
-            <TodoPlaceholder label="TODO: add 3D segmentation benchmark goal" />
-          </li>
-          <li>
-            Direct DICOMweb PACS orthanc connector integration:{" "}
-            <TodoPlaceholder label="TODO: add hospital integration milestone" />
-          </li>
-        </ul>
-      ) : (
-        <p className="text-base leading-7 text-foreground/90">
-          Planned roadmap & next engineering milestones:{" "}
-          <TodoPlaceholder label={`TODO: add planned future improvements for ${project.title}`} />
-        </p>
+      id: "reflection",
+      title: "Reflection — What I Would Improve",
+      content: (
+        <div className="space-y-4">
+          {ref?.doDifferently && ref.doDifferently.length > 0 ? (
+            <div className="space-y-2">
+              <p className="text-sm font-bold text-foreground">What I Would Do Differently</p>
+              {ref.doDifferently.map((item, idx) =>
+                isTodoText(item) ? (
+                  <StoryPlaceholder key={idx} label="Personal Reflection Needed" text={item} />
+                ) : (
+                  <p key={idx} className="text-base leading-7 text-foreground/90">
+                    • {item}
+                  </p>
+                )
+              )}
+            </div>
+          ) : (
+            <StoryPlaceholder
+              label="Personal Reflection Needed"
+              text={`Add what architectural decisions you would revisit or improve if building ${project.title} again.`}
+            />
+          )}
+
+          {ref?.currentLimitations && ref.currentLimitations.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-sm font-bold text-foreground">Current Limitations</p>
+              <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90">
+                {ref.currentLimitations.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {ref?.nextToExplore && ref.nextToExplore.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-sm font-bold text-foreground">Next to Explore</p>
+              <ul className="list-disc pl-6 space-y-1.5 text-base leading-7 text-foreground/90">
+                {ref.nextToExplore.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       ),
     });
 
-    // 10. Links / References
+    // L. Interview Preparation
+    if (project.interviewPrep) {
+      list.push({
+        id: "interview-prep",
+        title: "Interview Preparation",
+        content: <InterviewPrepPanel prep={project.interviewPrep} />,
+      });
+    }
+
+    // Links / References
     if (project.github_url || project.deployed_url || project.doc_url) {
       list.push({
         id: "links-references",
@@ -621,14 +829,12 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
 
   const [activeId, setActiveId] = useState<string>(allObservedIds[0] || "overview");
 
-  // Sync default active section when project changes
   useEffect(() => {
     if (allObservedIds.length > 0) {
       setActiveId(allObservedIds[0]);
     }
   }, [allObservedIds]);
 
-  // IntersectionObserver scroll-spy across all h2 section & h3 subsection headings
   useEffect(() => {
     if (allObservedIds.length === 0) return;
 
@@ -679,7 +885,6 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
     }
   };
 
-  // Previous / Next project navigation
   const { prevProject, nextProject } = useMemo(() => {
     if (previewProject || !project || allProjects.length === 0) {
       return { prevProject: null, nextProject: null };
@@ -701,7 +906,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
     return (
       <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center space-y-4">
         <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm text-muted-foreground font-medium">Loading engineering documentation...</p>
+        <p className="text-sm text-muted-foreground font-medium">Loading engineering story...</p>
       </div>
     );
   }
@@ -709,10 +914,10 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
   if (!project && !isLoading) {
     return (
       <div className="min-h-screen pt-32 pb-20 px-4 max-w-xl mx-auto text-center space-y-6">
-        <SEO title="Project Not Found | Bhola Yadav" description="Project case study not found." />
-        <h1 className="text-3xl font-bold">Case Study Not Found</h1>
+        <SEO title="Project Not Found | Bhola Yadav" description="Project journey not found." />
+        <h1 className="text-3xl font-bold">Project Story Not Found</h1>
         <p className="text-muted-foreground">
-          The requested project documentation could not be found or has not been published yet.
+          The requested engineering journey could not be found or has not been published yet.
         </p>
         <button
           type="button"
@@ -734,7 +939,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
   return (
     <>
       <SEO
-        title={`${project.title} | Case Study`}
+        title={`${project.title} | Project Journey`}
         description={project.shortDescription || project.description}
       />
 
@@ -753,7 +958,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
           ) : undefined
         }
       >
-        {/* Document Header Block */}
+        {/* A. Project Introduction Header */}
         <header className="space-y-6 mb-10">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-foreground">
             {project.title}
@@ -765,7 +970,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
             </p>
           )}
 
-          {/* Clean Metadata Row */}
+          {/* Metadata Row */}
           <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             {project.role && (
               <div>
@@ -779,6 +984,12 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
                 <dd className="inline">{project.category}</dd>
               </div>
             )}
+            {project.status && (
+              <div>
+                <dt className="inline font-semibold text-foreground">Status: </dt>
+                <dd className="inline">{project.status}</dd>
+              </div>
+            )}
             {project.period && (
               <div>
                 <dt className="inline font-semibold text-foreground">Timeline: </dt>
@@ -787,7 +998,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
             )}
           </dl>
 
-          {/* Tag List as Borderless Flat Chips */}
+          {/* Flat Tech Chips */}
           {displayTags.length > 0 && (
             <ul aria-label="Project tags" className="flex flex-wrap gap-2">
               {displayTags.map((tag, idx) => (
@@ -801,7 +1012,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
             </ul>
           )}
 
-          {/* External Action Links as Real Anchors */}
+          {/* External Links */}
           {(project.deployed_url || project.github_url || project.doc_url) && (
             <div className="flex flex-wrap items-center gap-5 pt-1 text-sm font-semibold">
               {project.deployed_url && (
@@ -851,12 +1062,12 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
               }}
             />
             <figcaption className="px-4 py-2.5 text-xs text-muted-foreground bg-muted/30">
-              {project.projectType || "Engineering Case Study"} — {project.title}
+              {project.projectType || "Engineering Journey"} — {project.title}
             </figcaption>
           </figure>
         </header>
 
-        {/* Documentation Sections (Separated solely by <hr>, zero cards/boxes/shadows) */}
+        {/* Sections B–L */}
         {sections.map((section, idx) => (
           <Fragment key={section.id}>
             {idx > 0 && <hr className="my-12 border-border/60" />}
@@ -905,7 +1116,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
                   <ArrowLeft className="w-4 h-4 shrink-0" />
                   <span>
                     <span className="block text-xs uppercase tracking-wider text-muted-foreground">
-                      Previous
+                      Previous Story
                     </span>
                     <span className="font-semibold text-foreground">{prevProject.title}</span>
                   </span>
@@ -921,7 +1132,7 @@ export const ProjectDetailPage = ({ previewProject }: ProjectDetailPageProps) =>
                 >
                   <span>
                     <span className="block text-xs uppercase tracking-wider text-muted-foreground">
-                      Next
+                      Next Story
                     </span>
                     <span className="font-semibold text-foreground">{nextProject.title}</span>
                   </span>

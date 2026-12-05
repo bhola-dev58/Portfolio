@@ -162,7 +162,7 @@ export const ProjectCard = ({ project, onPreview, isPreview = false }: ProjectCa
               handleCardClick();
             }}
           >
-            <span>More</span>
+            <span>Read Story</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
           </Button>
         </div>

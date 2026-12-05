@@ -53,8 +53,8 @@ export const MyWorkPage = () => {
   return (
     <>
       <SEO
-        title="My Work | Engineering Case Studies & Portfolio"
-        description="Explore production-ready web applications, full-stack software systems, and Generative AI projects built by Bhola Yadav."
+        title="My Work | Engineering Journeys & Project Stories"
+        description="Explore the engineering journey, real technical challenges, architecture decisions, and interview stories behind every project built by Bhola Yadav."
       />
 
       <div className="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -67,7 +67,7 @@ export const MyWorkPage = () => {
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Interactive Portfolio CMS</span>
+            <span>Project Journey &amp; Engineering Storytelling</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight">
@@ -75,7 +75,7 @@ export const MyWorkPage = () => {
           </h1>
 
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
-            Production-ready software applications, full-stack systems, AI agents, and technical case studies engineered for performance and scalability.
+            How each system was researched, debugged, refactored, and shipped—highlighting the real technical bottlenecks, trade-offs, and lessons behind the code.
           </p>
         </motion.div>
 
