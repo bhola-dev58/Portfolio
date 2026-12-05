@@ -46,12 +46,13 @@ describe("Portfolio Core Integrity & URL Route Checks", () => {
     }
   });
 
-  it("registers all 6 portfolio project slugs and documentation components", () => {
+  it("registers all 7 portfolio project slugs and documentation components", () => {
     const initialData = readSrc("src/lib/initialData.ts");
     const expectedSlugs = [
       "brain-tumor-xai",
       "trustmoss",
       "smart-coach-lms",
+      "cmrit-placement-portal",
       "caremate-ai",
       "jlivechats",
       "developer-portfolio",

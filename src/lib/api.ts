@@ -252,7 +252,13 @@ export function useProjects() {
             if (error || !data || !Array.isArray(data) || data.length === 0) {
                 return INITIAL_PROJECTS;
             }
-            return (data as Project[]).map(hydrateProjectAssets);
+            const hydrated = (data as Project[]).map(hydrateProjectAssets);
+            const missingStatic = INITIAL_PROJECTS.filter(
+                (init) => !hydrated.some((p) => (p.slug && p.slug === init.slug) || (p.id && p.id === init.id))
+            );
+            return [...hydrated, ...missingStatic].sort(
+                (a, b) => (a.displayOrder ?? 99) - (b.displayOrder ?? 99)
+            );
         },
         initialData: INITIAL_PROJECTS,
         staleTime: 1000 * 60 * 10,

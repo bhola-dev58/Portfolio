@@ -23,6 +23,7 @@ import smartCoachLmsImg from "@/assets/projects/smart-coach-lms.jpg";
 import developerPortfolioImg from "@/assets/projects/developer-portfolio.jpg";
 import caremateAiImg from "@/assets/projects/caremate-ai.jpg";
 import jlivechatsImg from "@/assets/projects/jlivechats.jpg";
+import cmritPlacementImg from "@/assets/projects/cmrit-placement-portal.jpg";
 
 export interface Project {
   id: string;
@@ -308,6 +309,87 @@ export const trustMossProject: Project = {
   image: trustmossImg
 };
 
+export const cmritPlacementProject: Project = {
+  id: "cmrit-placement-portal",
+  title: "CMRIT Placement Management System",
+  slug: "cmrit-placement-portal",
+  shortDescription:
+    "Enterprise campus placement & training platform built for CMR Institute of Technology with 7 role-based portals, Google Sheets API v4 batch sync, coordinate-based pdfjs-dist mark card parsing, mock test engine, Socket.IO real-time updates, and Docker Compose deployment.",
+  description:
+    "A full-stack campus placement management and training platform built for CMR Institute of Technology (CMRIT) using React 18, Vite, Node.js, Express 5, and MongoDB.\n\nThe platform unifies placement operations across seven distinct role-based portals (Student, Faculty Placement Coordinator, Placement Officer, Placement Trainer, HOD, Placement Director, and Admin) backed by JWT authentication, Google Sheets API v4 synchronization, automated VTU PDF mark-card parsing, and an integrated mock test & placement readiness tracking suite.",
+  category: "Full Stack",
+  projectType: "Enterprise Full-Stack Web App",
+  role: "Full-Stack Developer & System Architect",
+  status: "Published",
+  featured: true,
+  displayOrder: 4,
+  period: "Aug 2026 – Nov 2026",
+  startDate: "2026-08",
+  endDate: "2026-11",
+
+  highlights: [
+    "7-Role RBAC Architecture: Scoped dashboards for Students, FPC, Placement Officer, Trainer, HOD, Director, and Admin",
+    "Google Sheets API v4 Sync: Idempotent USN-keyed mark synchronization grouped by academic batches (TylBatch / TylMarksV2)",
+    "Coordinate-Based PDF Mark Card Parser: Uses pdfjs-dist Y-coordinate row grouping and P/F reverse scanning to extract VTU subject marks",
+    "Mock Tests & Placement Readiness: Timed test engine, QuestionBank, PlacementReadinessIndex scoring, resume verification, and waiver workflows",
+    "Production Security & Dockerization: JWT auth, bcrypt hashing, Helmet, rate limiting, MongoDB/XSS sanitization, Socket.IO alerts, and Docker Compose"
+  ],
+
+  tags: ["Full Stack", "React.js", "Node.js", "Express.js", "MongoDB", "Docker", "Socket.IO", "JWT"],
+  technologies: [
+    "React 18",
+    "Vite",
+    "Tailwind CSS",
+    "Bootstrap",
+    "Recharts",
+    "Node.js",
+    "Express 5",
+    "MongoDB",
+    "Mongoose",
+    "Socket.IO",
+    "Google Sheets API v4",
+    "pdfjs-dist",
+    "JWT",
+    "Docker"
+  ],
+
+  problem:
+    "Campus placement workflows across departments rely heavily on fragmented spreadsheets, manual mark verification from semester PDFs, ad-hoc student notifications, and isolated trainer evaluations, making batch-wide placement readiness tracking and drive eligibility checks error-prone and slow.",
+
+  approach:
+    "Engineered a decoupled MERN architecture combining automated data ingestion pipelines with strict role-scoped governance:\n\n• 7-Role Portal & RBAC Middleware: Auth middleware (`protect` & `authorize(...roles)`) isolates permissions across Student, FPC, Placement Officer, Placement Trainer, HOD, Placement Director, and Admin routes.\n• Google Sheets Sync Engine: Connects via Service Account credentials (`googleapis`) to upsert student TYL marks (Aptitude, Soft Skills, Language, Programming, Core) by unique USN without duplicating records.\n• Coordinate-Aware PDF Parser: Extracts geometric `(x, y)` text tokens via `pdfjs-dist`, groups misaligned rows within a 5px vertical tolerance, and scans backwards from Result (`P`/`F`) anchors to reliably extract Internal, External, and Total marks.\n• Assessment & Verification Workflows: Added timed mock tests (`MockTestAttempt`, `QuestionBank`), soft-skills trainer resume verification, KYC checks, and waiver requests.",
+
+  architecture:
+    "Decoupled Client-Server & Real-Time Architecture:\n\n• Frontend Client (React 18 + Vite): Role-based routing dashboards, Recharts placement analytics, html2pdf.js resume builder, Excel (`xlsx`) reporting, and Socket.IO real-time client.\n• API Tier (Node.js + Express 5): 18 modular route groups secured with JWT cookies/tokens, Helmet security headers, `express-rate-limit`, `express-mongo-sanitize`, and XSS middleware.\n• Data Tier (MongoDB + Mongoose): 31+ normalized domain schemas covering `UserRole`, `StudentProfile`, `Drive`, `Company`, `Application`, `TylMarksV2`, `TylBatch`, `MockTest`, `Resume`, `AuditLog`, and `Notification`.\n• Deployment & Automation: Multi-service `docker-compose.yml` (client, API, MongoDB) plus automated setup scripts (`setup.sh`, `setup.bat`, `setup.ps1`).",
+
+  keyFeatures: [
+    "Role-Based Access Control across 7 Campus & Placement Stakeholders",
+    "Automated Google Sheets API v4 Synchronization with USN-Keyed Upserts",
+    "Loose-Mode Coordinate PDF Mark Card Parser via pdfjs-dist",
+    "Timed Student Mock Test Catalog, Attempt Tracking & Question Bank",
+    "Placement Drive Management, Eligibility Filtering & Shortlisted Records",
+    "Trainer Subject Scoping, Resume Verification & Waiver Workflows",
+    "Real-Time Student Notifications & Broadcasts via Socket.IO",
+    "One-Command Docker Compose Stack with Seeding & Cross-Platform Setup Scripts"
+  ],
+
+  challenges:
+    "Key technical bottlenecks solved:\n\n• Misaligned PDF Mark Card Extraction: Standard linear text extractors scramble tabular VTU semester PDFs when dates or remarks shift column alignment.\n• Multi-Batch Sheet Synchronization Drift: Importing large spreadsheet cohorts risked duplicate student rows or crashing on empty/non-numeric placeholders.\n• Strict Role Boundaries Across Staff Portals: Trainers, HODs, and placement officers required finely scoped visibility by subject domain and graduation batch without leaking cross-department records.",
+
+  solutions:
+    "Architectural interventions implemented:\n\n• Geometric Row Reconstruction: Implemented a 5px Y-coordinate row grouping pass paired with backwards P/F anchor scanning in `pdfjs-dist` with manual human-in-the-loop review before commit.\n• Idempotent Batch-Isolated Upserts: Keyed spreadsheet imports cleanly on student USN under `TylBatch` records while gracefully skipping blank/non-numeric tokens.\n• Scoped RBAC & Audit Logging: Enforced subject-level trainer assignments, global batch selectors in the staff navbar, and immutable `AuditLog` tracking across critical academic mutations.",
+
+  results:
+    "Engineering deliverables & verified capabilities:\n\n• 31+ Mongoose Domain Schemas & 18 Express API Route Modules powering end-to-end campus placement operations.\n• 7 Distinct Role Portals secured with JWT authentication, bcrypt hashing, rate limiting, and NoSQL/XSS protection.\n• ~100% Parsing Accuracy validated on benchmark VTU semester mark sheets using coordinate reconstruction.\n• Full Docker Compose & Cross-Platform Setup orchestration enabling single-command local provisioning.",
+
+  learnings:
+    "Core engineering takeaways:\n\n• Designing complex multi-tenant RBAC hierarchies cleanly across frontend route guards and backend Express middleware.\n• Geometric PDF token reconstruction algorithms for resilient real-world document parsing.\n• Idempotent third-party spreadsheet synchronization pipelines using Google Service Accounts.\n• Hardening Node.js/Express APIs with layered security middleware, audit trails, and containerized orchestration.",
+
+  github_url: "https://github.com/cmrit-repo/cmrit-placement-bureau",
+  deployed_url: undefined,
+  image: cmritPlacementImg
+};
+
 export const INITIAL_PROJECTS: Project[] = [
   brainTumorXaiProject,
   trustMossProject,
@@ -357,6 +439,7 @@ export const INITIAL_PROJECTS: Project[] = [
     deployed_url: "https://gradify.academy/",
     image: smartCoachLmsImg
   },
+  cmritPlacementProject,
   {
     id: "proj-2",
     title: "CareMate-AI -- AI-Powered Healthcare Chatbot",
@@ -368,7 +451,7 @@ export const INITIAL_PROJECTS: Project[] = [
     role: "AI & Full Stack Engineer",
     status: "Published",
     featured: true,
-    displayOrder: 5,
+    displayOrder: 6,
     period: "Jan 2025 – Feb 2025",
     startDate: "2025-01",
     endDate: "2025-02",
@@ -408,7 +491,7 @@ export const INITIAL_PROJECTS: Project[] = [
     role: "Backend & Systems Engineer",
     status: "Published",
     featured: false,
-    displayOrder: 6,
+    displayOrder: 7,
     period: "Aug 2024 – Sep 2024",
     startDate: "2024-08",
     endDate: "2024-09",
@@ -448,7 +531,7 @@ export const INITIAL_PROJECTS: Project[] = [
     role: "Full-Stack Software Engineer & UI/UX Designer",
     status: "Published",
     featured: true,
-    displayOrder: 4,
+    displayOrder: 5,
     period: "Apr 2026 – Present",
     startDate: "2026-04",
     endDate: "Present",
